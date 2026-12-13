@@ -215,30 +215,22 @@ const canonicalEn = locale === 'en' ? Astro.url.pathname : targetSwitchUrl;
           announce(paused ? body.dataset.msgPulsesOff : body.dataset.msgPulsesOn);
         };
 
-        // 5. Smooth scroll compatible cross-browser con offset dinámico del header
-        let activeScrollRaf = null;
-        const cancelActiveScroll = () => {
-          if (activeScrollRaf !== null) {
-            cancelAnimationFrame(activeScrollRaf);
-            activeScrollRaf = null;
-          }
-        };
-
-        window.addEventListener('wheel', cancelActiveScroll, { passive: true });
-        window.addEventListener('touchstart', cancelActiveScroll, { passive: true });
-
+        // 5. Smooth scroll nativo con recálculo en vivo (compatible con acordeones dinámicos)
         const getTargetTop = (el) => {
           const header = document.querySelector('header');
-          const offset = (header ? header.getBoundingClientRect().height : 64) + 20;
+          const offset = (header ? header.getBoundingClientRect().height : 64) + 24;
           const top = el.getBoundingClientRect().top + window.scrollY - offset;
-          return Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          return Math.max(0, Math.min(top, maxScroll));
         };
 
         const smoothScrollToElement = (el, hash) => {
           if (!el) return;
-          cancelActiveScroll();
 
-          const targetY = getTargetTop(el);
+          if (el.id && typeof window.__setActiveNav === 'function') {
+            window.__setActiveNav(el.id, true);
+          }
+
           if (hash) {
             try {
               history.pushState(null, '', hash);
@@ -247,31 +239,11 @@ const canonicalEn = locale === 'en' ? Astro.url.pathname : targetSwitchUrl;
             }
           }
 
-          if (prefersReducedMotion()) {
-            window.scrollTo(0, targetY);
-            return;
-          }
-
-          const startY = window.scrollY;
-          const delta = targetY - startY;
-          if (Math.abs(delta) < 2) return;
-
-          const duration = Math.min(700, Math.max(340, Math.abs(delta) * 0.45));
-          const startTime = performance.now();
-          const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-          const step = (now) => {
-            const elapsed = now - startTime;
-            const progress = Math.min(1, elapsed / duration);
-            window.scrollTo(0, startY + delta * easeOutCubic(progress));
-            if (progress < 1) {
-              activeScrollRaf = requestAnimationFrame(step);
-            } else {
-              activeScrollRaf = null;
-            }
-          };
-
-          activeScrollRaf = requestAnimationFrame(step);
+          const targetY = getTargetTop(el);
+          window.scrollTo({
+            top: targetY,
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+          });
         };
 
         const smoothScrollTo = (selector) => {

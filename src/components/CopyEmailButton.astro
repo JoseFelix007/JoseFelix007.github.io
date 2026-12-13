@@ -3,9 +3,15 @@ interface Props {
   email: string;
   copiedLabel?: string;
   variant?: 'primary' | 'secondary';
+  class?: string;
 }
 
-const { email, copiedLabel = '¡Copiado!', variant = 'secondary' } = Astro.props;
+const {
+  email,
+  copiedLabel = '¡Copiado!',
+  variant = 'secondary',
+  class: extraClass = '',
+} = Astro.props;
 
 const baseClass =
   variant === 'primary'
@@ -18,7 +24,7 @@ const baseClass =
   data-copy-email={email}
   data-copied-label={copiedLabel}
   aria-live="polite"
-  class={`group relative inline-flex items-center gap-2 rounded-full border px-4 py-2.5 font-mono text-xs transition-all duration-200 cursor-pointer ${baseClass}`}
+  class={`group relative inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-xs transition-all duration-200 cursor-pointer ${baseClass} ${extraClass}`}
 >
   <svg
     data-icon-copy

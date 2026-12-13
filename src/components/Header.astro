@@ -184,7 +184,7 @@ const navItems = [
         navItems.map((item) => (
           <a
             href={item.href}
-            data-mobile-nav-link
+            data-mobile-nav-link={item.id}
             class="rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink"
           >
             {item.label}
@@ -214,13 +214,31 @@ const navItems = [
       });
     }
 
+    // ScrollSpy robusto compatible con alturas dinámicas (acordeones de Experiencia)
     const navLinks = Array.from(document.querySelectorAll('[data-nav-link]'));
-    if (!navLinks.length || !('IntersectionObserver' in window)) return;
+    const mobileLinks = Array.from(document.querySelectorAll('[data-mobile-nav-link]'));
+    if (!navLinks.length) return;
 
-    const setActive = (id) => {
+    const trackedSections = navLinks
+      .map((l) => {
+        const id = l.getAttribute('data-nav-link') || '';
+        const el = document.getElementById(id);
+        return el ? { id, el } : null;
+      })
+      .filter(Boolean);
+
+    let currentActiveId = null;
+    let spyLockedUntil = 0;
+
+    const applyActiveStyles = (id) => {
+      if (!id || id === currentActiveId) return;
+      currentActiveId = id;
+
       navLinks.forEach((link) => {
         const active = link.getAttribute('data-nav-link') === id;
-        link.setAttribute('aria-current', active ? 'true' : 'false');
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+
         link.classList.toggle('bg-accent', active);
         link.classList.toggle('text-accent-ink', active);
         link.classList.toggle('font-semibold', active);
@@ -228,24 +246,93 @@ const navItems = [
         link.classList.toggle('hover:bg-surface-subtle', !active);
         link.classList.toggle('hover:text-ink', !active);
       });
+
+      mobileLinks.forEach((link) => {
+        const active = link.getAttribute('data-mobile-nav-link') === id;
+        link.classList.toggle('border-accent', active);
+        link.classList.toggle('bg-accent', active);
+        link.classList.toggle('text-accent-ink', active);
+        link.classList.toggle('font-semibold', active);
+        link.classList.toggle('border-border', !active);
+        link.classList.toggle('bg-surface-subtle', !active);
+        link.classList.toggle('text-ink-muted', !active);
+      });
     };
 
-    const sections = navLinks
-      .map((l) => document.getElementById(l.getAttribute('data-nav-link') || ''))
-      .filter(Boolean);
+    window.__setActiveNav = (id, lockSpy = false) => {
+      applyActiveStyles(id);
+      if (lockSpy) {
+        spyLockedUntil = performance.now() + 720;
+      }
+    };
 
-    if (!sections.length) return;
+    // Liberar bloqueo si el usuario hace scroll manual
+    const unlockSpy = () => {
+      spyLockedUntil = 0;
+    };
+    window.addEventListener('wheel', unlockSpy, { passive: true });
+    window.addEventListener('touchstart', unlockSpy, { passive: true });
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target?.id) setActive(visible.target.id);
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
+    // Resaltado inmediato al hacer clic en cualquier enlace del navbar
+    navLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        const id = link.getAttribute('data-nav-link');
+        if (id) window.__setActiveNav(id, true);
+      });
+    });
 
-    sections.forEach((sec) => observer.observe(sec));
+    if (!trackedSections.length) return;
+
+    let spyRaf = null;
+    const computeActiveSection = () => {
+      spyRaf = null;
+      if (performance.now() < spyLockedUntil) return;
+
+      const header = document.querySelector('header');
+      const headerHeight = header ? header.getBoundingClientRect().height : 64;
+      const triggerLine = headerHeight + 88;
+
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 28;
+
+      if (atBottom) {
+        applyActiveStyles(trackedSections[trackedSections.length - 1].id);
+        return;
+      }
+
+      let activeId = trackedSections[0].id;
+      for (const sec of trackedSections) {
+        if (sec.el.getBoundingClientRect().top <= triggerLine) {
+          activeId = sec.id;
+        } else {
+          break;
+        }
+      }
+
+      applyActiveStyles(activeId);
+    };
+
+    const scheduleSpy = () => {
+      if (spyRaf === null) spyRaf = requestAnimationFrame(computeActiveSection);
+    };
+
+    window.addEventListener('scroll', scheduleSpy, { passive: true });
+    window.addEventListener('resize', scheduleSpy, { passive: true });
+
+    // Recalcular si cambia la altura del contenido (ej. al abrir/cerrar acordeones)
+    const mainEl = document.getElementById('contenido');
+    if (mainEl && 'ResizeObserver' in window) {
+      const ro = new ResizeObserver(scheduleSpy);
+      ro.observe(mainEl);
+    }
+
+    // Estado inicial (respetando hash si se entra directo a una sección)
+    const initialHash = window.location.hash ? window.location.hash.slice(1) : '';
+    if (initialHash && trackedSections.some((s) => s.id === initialHash)) {
+      applyActiveStyles(initialHash);
+    } else {
+      computeActiveSection();
+    }
   })();
 </script>

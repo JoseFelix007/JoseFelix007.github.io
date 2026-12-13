@@ -68,6 +68,13 @@ const alternateUrl =
         }
       </dl>
 
+      {data.architectureFlow && (
+        <div class="mt-4 overflow-x-auto rounded-xl border border-border bg-surface-elevated/80 px-4 py-2.5 font-mono text-xs text-ink-muted whitespace-nowrap">
+          <span class="mr-2 font-semibold text-accent">FLOW</span>
+          {data.architectureFlow}
+        </div>
+      )}
+
       <!-- Resumen ejecutivo estructurado (Problema -> Decisiones clave -> Resultado) -->
       <div class="mt-6 grid gap-5 rounded-2xl border border-border bg-surface-elevated/90 p-5 md:grid-cols-3">
         <div>
