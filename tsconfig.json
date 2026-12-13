@@ -5,15 +5,8 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@components/*": ["src/components/*"],
-      "@layouts/*": ["src/layouts/*"],
-      "@styles/*": ["src/styles/*"],
-      "@assets/*": ["src/assets/*"],
-    },
-    "plugins": [
-      {
-        "name": "@astrojs/ts-plugin"
-      },
-    ],
+      "@/*": ["src/*"]
+    }
   }
 }
+

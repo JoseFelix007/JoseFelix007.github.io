@@ -1,0 +1,215 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeader from '@/components/SectionHeader.astro';
+import { uiContent, V2_BASE, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const t = uiContent[locale].sections.systems;
+
+const systems = (
+  await getCollection('systems', ({ id }) => id.startsWith(`${locale}/`))
+).sort((a, b) => a.data.order - b.data.order);
+
+const categories = [
+  t.allFilter,
+  ...Array.from(new Set(systems.map((s) => s.data.category))),
+];
+
+const getSlug = (id: string) => id.replace(/^(es|en)\//, '');
+const detailBase = locale === 'es' ? `${V2_BASE}/es/sistemas` : `${V2_BASE}/en/systems`;
+---
+
+<section id="sistemas" class="reveal border-t border-border py-16 sm:py-20">
+  <SectionHeader index="03" title={t.title} subtitle={t.subtitle}>
+    <div
+      slot="action"
+      id="systems-filter-bar"
+      data-all-label={t.allFilter}
+      role="tablist"
+      aria-label={t.filterAria}
+      class="flex flex-wrap items-center gap-1.5"
+    >
+      {
+        categories.map((cat, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-sys-filter={cat}
+            class:list={[
+              'rounded-full border px-3.5 py-1.5 font-mono text-xs transition-all duration-200 cursor-pointer',
+              idx === 0
+                ? 'border-accent bg-accent font-semibold text-accent-ink'
+                : 'border-border bg-surface-elevated text-ink-muted hover:border-border-strong hover:text-ink',
+            ]}
+          >
+            {cat}
+          </button>
+        ))
+      }
+    </div>
+  </SectionHeader>
+
+  <div id="systems-list" class="space-y-6">
+    {
+      systems.map((entry, idx) => {
+        const { data } = entry;
+        const slug = getSlug(entry.id);
+        const number = String(idx + 1).padStart(2, '0');
+        const href = `${detailBase}/${slug}/`;
+
+        return (
+          <article
+            data-sys-card
+            data-sys-category={data.category}
+            class="spotlight-card group rounded-2xl p-6 sm:p-7"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+                  <span class="text-accent font-medium">SYS-{number}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{data.category}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{data.period}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{data.role}</span>
+                </div>
+                <h3 class="mt-2 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                  <a href={href} class="transition-colors hover:text-accent">
+                    {data.title}
+                  </a>
+                </h3>
+                <p class="mt-1 text-sm text-ink-muted">{data.subtitle}</p>
+              </div>
+
+              <span class="shrink-0 rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[11px] text-ink-muted">
+                {data.status}
+              </span>
+            </div>
+
+            {data.architectureFlow && (
+              <div class="mt-4 overflow-x-auto rounded-xl border border-border bg-surface/75 px-3.5 py-2.5 font-mono text-xs text-ink-muted">
+                <span class="mr-2 font-semibold text-accent">FLOW</span>
+                {data.architectureFlow}
+              </div>
+            )}
+
+            <div class="mt-5 grid gap-5 border-t border-border pt-5 md:grid-cols-3">
+              <div>
+                <h4 class="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
+                  {t.problem}
+                </h4>
+                <p class="mt-2 text-sm leading-relaxed text-ink">
+                  {data.problem}
+                </p>
+              </div>
+
+              <div>
+                <h4 class="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
+                  {t.decisions}
+                </h4>
+                <ul class="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-muted">
+                  {data.decisions.map((decision) => (
+                    <li class="flex gap-2">
+                      <span class="font-mono text-accent" aria-hidden="true">›</span>
+                      <span>{decision}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h4 class="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
+                  {t.outcome}
+                </h4>
+                <p class="mt-2 text-sm leading-relaxed text-ink">
+                  {data.outcome}
+                </p>
+
+                <dl class="mt-3 grid grid-cols-3 gap-2">
+                  {data.metrics.map((metric) => (
+                    <div class="rounded-xl border border-border bg-surface px-2.5 py-2">
+                      <dt class="truncate font-mono text-[10px] text-ink-subtle">
+                        {metric.label}
+                      </dt>
+                      <dd class="font-mono text-xs font-medium text-accent tabular-nums">
+                        {metric.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+              <div class="flex flex-wrap gap-1.5">
+                {data.stack.map((tech) => (
+                  <span class="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <a
+                href={href}
+                class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 font-mono text-xs font-medium text-ink transition-all hover:border-accent hover:bg-accent hover:text-accent-ink"
+              >
+                {t.readMore}
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const bar = document.getElementById('systems-filter-bar');
+    const list = document.getElementById('systems-list');
+    if (!bar || !list) return;
+
+    const allLabel = bar.getAttribute('data-all-label') || 'Todos';
+    const buttons = Array.from(bar.querySelectorAll('[data-sys-filter]'));
+    const cards = Array.from(list.querySelectorAll('[data-sys-card]'));
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-sys-filter') || allLabel;
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', String(active));
+          b.classList.toggle('border-accent', active);
+          b.classList.toggle('bg-accent', active);
+          b.classList.toggle('text-accent-ink', active);
+          b.classList.toggle('font-semibold', active);
+
+          b.classList.toggle('border-border', !active);
+          b.classList.toggle('bg-surface-elevated', !active);
+          b.classList.toggle('text-ink-muted', !active);
+          b.classList.toggle('hover:border-border-strong', !active);
+          b.classList.toggle('hover:text-ink', !active);
+        });
+
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-sys-category');
+          const match = selected === allLabel || cat === selected;
+          card.classList.toggle('hidden', !match);
+          if (match) {
+            card.classList.remove('animate-step-in');
+            void card.offsetWidth;
+            card.classList.add('animate-step-in');
+          }
+        });
+      });
+    });
+  })();
+</script>

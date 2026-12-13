@@ -1,0 +1,27 @@
+---
+// Raíz temporal: apunta a la versión anterior (/v1/es/).
+// Cuando v2 esté lista para producción principal, cambia target a '/v2/es/' o promueve v2 a raíz.
+const target = '/v1/es/';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={`https://josefelix007.github.io${target}`} />
+    <title>José Felix — Portafolio</title>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target + window.location.hash);
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; background: #0b0d0f; color: #f4f7f9; padding: 2rem;">
+    <p>
+      Redirigiendo a <a href={target} style="color: #14d8c4;">{target}</a>…
+    </p>
+    <p style="font-size: 0.9rem; opacity: 0.8;">
+      Versiones disponibles: <a href="/v1/es/" style="color: #14d8c4;">v1</a> · <a href="/v2/es/" style="color: #14d8c4;">v2 (nuevo)</a>
+    </p>
+  </body>
+</html>

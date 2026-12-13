@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import SystemDetailView from '@/components/SystemDetailView.astro';
+
+export async function getStaticPaths() {
+  const systems = await getCollection('systems', ({ id }) => id.startsWith('en/'));
+  return systems.map((entry) => {
+    const slug = entry.id.replace(/^en\//, '');
+    return {
+      params: { slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+---
+
+<SystemDetailView entry={entry} locale="en" slug={slug} />
+

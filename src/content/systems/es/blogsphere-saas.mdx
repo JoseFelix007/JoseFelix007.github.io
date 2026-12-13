@@ -1,0 +1,57 @@
+---
+title: "BlogSphere"
+subtitle: "Arquitectura desacoplada SPA + API REST en Laravel 11, Vue 3, TypeScript y MySQL."
+period: "Full Stack · API + SPA"
+role: "Arquitectura & Full Stack"
+category: "Arquitectura"
+status: "Producción"
+order: 3
+problem: "Evitar el acoplamiento típico entre vistas monolíticas y lógica de negocio al gestionar autenticación, borradores y publicación multi-autor."
+decisions:
+  - "Separación estricta entre backend API en Laravel 11 + MySQL y cliente SPA tipado en Vue 3 + TypeScript."
+  - "Máquina de estados explícita para contenido (borrador vs. publicado) validada en la frontera del backend."
+  - "Contratos tipados en cliente y capas desacopladas para facilitar evolución independiente."
+outcome: "Referencia full-stack con fronteras claras entre persistencia, dominio y UI reactiva."
+metrics:
+  - label: "Backend"
+    value: "Laravel 11"
+  - label: "Cliente"
+    value: "Vue 3 + TS"
+  - label: "Modelo"
+    value: "MySQL ACID"
+stack: ["Laravel 11", "PHP", "Vue 3", "TypeScript", "MySQL", "Node.js", "Sass"]
+architectureFlow: "Vue 3 SPA (TS) → API REST Laravel 11 → Reglas de Dominio → MySQL"
+repoUrl: "https://github.com/JoseFelix007/blogsphere/"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Problema arquitectónico
+
+Un sistema de publicación multi-usuario parece simple al inicio, pero se degrada rápido cuando las reglas de autoría, sesiones, borradores y publicación viven mezcladas en plantillas monolíticas. El objetivo fue establecer límites claros entre persistencia relacional, reglas de dominio y presentación reactiva.
+
+## 2. Arquitectura desacoplada
+
+<ArchitectureFlow
+  title="Separación de capas en BlogSphere"
+  steps={[
+    { node: "1. Cliente Vue 3", detail: "SPA tipada en TypeScript enfocada en estado de interfaz y edición sin lógica de negocio duplicada." },
+    { node: "2. Frontera API", detail: "Endpoints REST en Laravel 11 con validación explícita, control de acceso y respuestas consistentes." },
+    { node: "3. Dominio", detail: "Transiciones de estado entre borradores y artículos publicados con reglas de propiedad." },
+    { node: "4. MySQL", detail: "Esquema relacional normalizado garantizando integridad referencial entre autores y publicaciones." }
+  ]}
+/>
+
+## 3. Decisiones clave
+
+<Decision
+  title="SPA desacoplada en Vue 3 + TypeScript vs. monolito acoplado en vistas"
+  chosen="Exponer contratos REST claros desde Laravel 11 y consumirlos desde un cliente tipado en Vue 3."
+  tradeoff="Implica mantener contratos JSON y autenticación separada, pero permite iterar la interfaz y el backend de forma independiente."
+/>
+
+## 4. Resultado
+
+- Fronteras limpias entre dominio, base de datos relacional y capa de presentación.
+- Base mantenible pensada para incorporar nuevos flujos (roles, moderación o webhooks) sin reescribir la aplicación.

@@ -1,0 +1,22 @@
+---
+title: "The Transactional Outbox pattern without exotic infrastructure"
+summary: "How to keep relational state and event queues consistent using only your SQL database and an idempotent worker."
+date: 2025-11-30
+topic: "Patterns"
+readingTime: "4 min"
+---
+
+A classic integration bug is writing to your relational database first and publishing an event to a queue or webhook right after. If the process crashes in between—or the broker blips—persisted state and emitted events drift out of sync permanently.
+
+## The minimal viable solution
+
+Inside the exact same database transaction that mutates your domain entity, insert a row into `outbox_events`. If the transaction rolls back, the event never existed. If it commits, the event is durably persisted.
+
+A lightweight background worker polls pending rows in batches (`FOR UPDATE SKIP LOCKED`), publishes to the downstream target, and marks them processed.
+
+## The half everyone forgets
+
+The Outbox pattern guarantees **at-least-once** delivery, never *exactly-once* by itself. If the worker publishes a message and crashes right before updating `processed_at`, the next run will deliver it again.
+
+That is why the mandatory second half of the design is an **idempotent consumer** deduplicating on `event_id`.
+

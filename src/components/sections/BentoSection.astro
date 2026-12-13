@@ -1,0 +1,227 @@
+---
+import { uiContent, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const { bento } = uiContent[locale];
+const initialStep = bento.processCard.steps[0];
+---
+
+<section id="enfoque" class="reveal border-t border-border py-14 sm:py-20">
+  <!-- Declaración editorial -->
+  <div class="mb-10 grid gap-6 lg:grid-cols-12 lg:items-end">
+    <div class="lg:col-span-6">
+      <div class="mb-3 inline-flex items-center gap-2 font-mono text-xs text-accent">
+        <span aria-hidden="true">✦</span>
+        <span>{bento.eyebrow}</span>
+      </div>
+      <h2 class="font-display text-3xl font-bold tracking-tight text-ink leading-[1.08] sm:text-4xl">
+        {bento.statementTitle}
+      </h2>
+    </div>
+    <div class="lg:col-span-6 lg:pl-8">
+      <p class="text-sm leading-relaxed text-ink-muted sm:text-base">
+        {bento.statementBody}
+      </p>
+    </div>
+  </div>
+
+  <!-- Bento Grid asimétrico (1 + 1 + 2 columnas en desktop) -->
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <!-- Tarjeta 1: Enfoque arquitectónico -->
+    <article class="spotlight-card flex flex-col justify-between rounded-2xl p-6">
+      <div>
+        <span class="inline-flex items-center rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[11px] text-ink-muted">
+          {bento.focusCard.tag}
+        </span>
+
+        <h3 class="mt-5 font-display text-xl font-bold tracking-tight text-ink">
+          {bento.focusCard.title}
+        </h3>
+
+        <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">
+          {bento.focusCard.description}
+        </p>
+      </div>
+
+      <div class="mt-6 rounded-xl border border-border bg-surface/80 p-3.5">
+        <div class="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+          {bento.focusCard.metricLabel}
+        </div>
+        <div class="mt-1 flex items-center justify-between gap-2">
+          <span class="font-mono text-sm font-medium text-accent">
+            {bento.focusCard.metricValue}
+          </span>
+          <span class="font-mono text-[10px] text-ink-subtle">
+            {bento.focusCard.metricBadge}
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Tarjeta 2: Entorno real -->
+    <article class="spotlight-card flex flex-col justify-between rounded-2xl p-6">
+      <div>
+        <span class="inline-flex items-center rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[11px] text-ink-muted">
+          {bento.environmentCard.tag}
+        </span>
+
+        <h3 class="mt-5 font-display text-xl font-bold tracking-tight text-ink">
+          {bento.environmentCard.title}
+        </h3>
+
+        <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">
+          {bento.environmentCard.description}
+        </p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-1.5">
+        {
+          bento.environmentCard.highlights.map((item) => (
+            <span class="rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-ink-muted">
+              {item}
+            </span>
+          ))
+        }
+      </div>
+    </article>
+
+    <!-- Tarjeta 3 (ancha): Cómo diseño sistemas -->
+    <article
+      id="bento-process-card"
+      data-output-prefix={bento.processCard.outputPrefix}
+      class="spotlight-card flex flex-col justify-between rounded-2xl p-6 md:col-span-2"
+    >
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[11px] text-ink-muted">
+            {bento.processCard.tag}
+          </span>
+          <span
+            id="bento-step-deliverable"
+            class="font-mono text-[11px] text-accent"
+          >
+            {bento.processCard.outputPrefix}: {initialStep.deliverable}
+          </span>
+        </div>
+
+        <div
+          id="bento-step-panel"
+          role="tabpanel"
+          aria-live="polite"
+          class="mt-6 min-h-[124px]"
+        >
+          <div class="flex items-baseline gap-3">
+            <span
+              id="bento-step-code"
+              class="font-mono text-2xl font-medium text-accent tabular-nums"
+            >
+              {initialStep.code}
+            </span>
+            <h3
+              id="bento-step-title"
+              class="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl"
+            >
+              {initialStep.title}
+            </h3>
+          </div>
+
+          <p
+            id="bento-step-desc"
+            class="mt-3 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-[15px]"
+          >
+            {initialStep.description}
+          </p>
+        </div>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label={bento.processCard.tablistAria}
+        class="mt-6 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-surface/80 p-2"
+      >
+        {
+          bento.processCard.steps.map((step, index) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              data-bento-step
+              data-step-code={step.code}
+              data-step-title={step.title}
+              data-step-desc={step.description}
+              data-step-deliverable={step.deliverable}
+              class:list={[
+                'flex-1 min-w-[82px] rounded-full px-3.5 py-2 font-mono text-xs transition-all duration-200 cursor-pointer',
+                index === 0
+                  ? 'bg-accent font-semibold text-accent-ink'
+                  : 'text-ink-muted hover:bg-surface-subtle hover:text-ink',
+              ]}
+            >
+              {step.pill}
+            </button>
+          ))
+        }
+      </div>
+    </article>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const card = document.getElementById('bento-process-card');
+    if (!card) return;
+
+    const prefix = card.getAttribute('data-output-prefix') || 'Salida';
+    const buttons = Array.from(card.querySelectorAll('[data-bento-step]'));
+    const panel = document.getElementById('bento-step-panel');
+    const codeEl = document.getElementById('bento-step-code');
+    const titleEl = document.getElementById('bento-step-title');
+    const descEl = document.getElementById('bento-step-desc');
+    const delivEl = document.getElementById('bento-step-deliverable');
+
+    if (!buttons.length || !panel || !codeEl || !titleEl || !descEl || !delivEl) return;
+
+    const selectStep = (targetBtn) => {
+      buttons.forEach((btn) => {
+        const active = btn === targetBtn;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('bg-accent', active);
+        btn.classList.toggle('text-accent-ink', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-ink-muted', !active);
+        btn.classList.toggle('hover:bg-surface-subtle', !active);
+        btn.classList.toggle('hover:text-ink', !active);
+      });
+
+      codeEl.textContent = targetBtn.getAttribute('data-step-code') || '';
+      titleEl.textContent = targetBtn.getAttribute('data-step-title') || '';
+      descEl.textContent = targetBtn.getAttribute('data-step-desc') || '';
+      delivEl.textContent = `${prefix}: ${targetBtn.getAttribute('data-step-deliverable') || ''}`;
+
+      panel.classList.remove('animate-step-in');
+      void panel.offsetWidth;
+      panel.classList.add('animate-step-in');
+    };
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectStep(btn));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = buttons[(idx + 1) % buttons.length];
+          next.focus();
+          selectStep(next);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = buttons[(idx - 1 + buttons.length) % buttons.length];
+          prev.focus();
+          selectStep(prev);
+        }
+      });
+    });
+  })();
+</script>

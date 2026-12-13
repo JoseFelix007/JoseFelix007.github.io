@@ -1,0 +1,66 @@
+---
+title: "FlexPhp Framework"
+subtitle: "Lightweight PHP 8 MVC framework built from scratch with declarative attribute-based routing."
+period: "Open Source · PHP Core"
+role: "Author & Architecture"
+category: "Architecture"
+status: "Architecture / OSS"
+order: 1
+problem: "Treating full-featured frameworks as black boxes makes it harder to debug HTTP lifecycles, reflection, and real runtime behavior in PHP."
+decisions:
+  - "Declarative routing using native PHP 8 Attributes directly on controller methods."
+  - "Clean MVC architecture separating router, controllers, models, and views explicitly."
+  - "Zero external core dependencies to retain full visibility across the request/response pipeline."
+outcome: "A minimal, extensible PHP foundation demonstrating deep mastery of PHP internals, OO design, and web framework primitives."
+metrics:
+  - label: "Dependencies"
+    value: "0 external"
+  - label: "Routing"
+    value: "PHP 8 Attrs"
+  - label: "Pattern"
+    value: "Pure MVC"
+stack: ["PHP 8", "OOP", "Reflection API", "MVC", "HTTP"]
+architectureFlow: "HTTP Request → Front Controller → Attribute Router → Controller → Model / View"
+repoUrl: "https://github.com/JoseFelix007/flex-php/"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Problem & technical motivation
+
+Working daily with mature frameworks like Laravel makes it easy to take core primitives for granted: route resolution, controller dispatch, and presentation isolation. **FlexPhp** was built from scratch in pure PHP to master those internals with clean boundaries and security fundamentals.
+
+## 2. HTTP lifecycle flow
+
+<ArchitectureFlow
+  title="Request lifecycle in FlexPhp"
+  steps={[
+    { node: "1. Front Controller", detail: "Single entry point normalizing the incoming HTTP request and context." },
+    { node: "2. Attribute Router", detail: "Inspects native PHP 8 Attributes on controllers to resolve HTTP method and path." },
+    { node: "3. Controller", detail: "Validates inputs, delegates domain logic, and coordinates data models." },
+    { node: "4. Response / View", detail: "Renders views or structured responses while keeping coupling low." }
+  ]}
+/>
+
+## 3. Key decisions & trade-offs
+
+<Decision
+  lang="en"
+  title="Native PHP 8 Attributes vs. central route manifest"
+  chosen="Declare routes via native PHP 8 Attributes directly on controller methods using the Reflection API."
+  tradeoff="Introduces reflection inspection on resolution (a prime target for route caching in production), while eliminating drift between route tables and controller signatures."
+/>
+
+<Decision
+  lang="en"
+  title="Zero external dependencies in core"
+  chosen="Build routing, HTTP abstractions, and MVC wiring strictly on the PHP standard library."
+  tradeoff="Requires authoring utilities that PSR packages already provide, in exchange for complete visibility into every line executed."
+/>
+
+## 4. Outcome
+
+- Deep hands-on understanding of how modern PHP MVC frameworks dispatch, scale, and debug.
+- Clean, modular codebase usable as a testbed for backend patterns and web security fundamentals.
+

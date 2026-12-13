@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HeroSection from '@/components/sections/HeroSection.astro';
+import BentoSection from '@/components/sections/BentoSection.astro';
+import ExperienceSection from '@/components/sections/ExperienceSection.astro';
+import SystemsSection from '@/components/sections/SystemsSection.astro';
+import NotesSection from '@/components/sections/NotesSection.astro';
+import StackSection from '@/components/sections/StackSection.astro';
+import AboutContactSection from '@/components/sections/AboutContactSection.astro';
+import { siteConfig } from '@/data/site';
+import { V2_BASE, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const alternateUrl = locale === 'es' ? `${V2_BASE}/en/` : `${V2_BASE}/es/`;
+---
+
+<BaseLayout locale={locale} alternateUrl={alternateUrl}>
+  <HeroSection locale={locale} />
+  <BentoSection locale={locale} />
+  <ExperienceSection locale={locale} />
+  <SystemsSection locale={locale} />
+  {siteConfig.features.showArchitectureNotes && <NotesSection locale={locale} />}
+  <StackSection locale={locale} />
+  <AboutContactSection locale={locale} />
+</BaseLayout>
+

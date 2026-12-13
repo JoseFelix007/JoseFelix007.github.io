@@ -1,0 +1,190 @@
+---
+import SectionHeader from '@/components/SectionHeader.astro';
+import { getExperience } from '@/data/experience';
+import { uiContent, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const t = uiContent[locale].sections.experience;
+const items = getExperience(locale);
+---
+
+<section id="experiencia" class="reveal border-t border-border py-16 sm:py-20">
+  <SectionHeader index="02" title={t.title} subtitle={t.subtitle} />
+
+  <div
+    id="experience-accordion"
+    data-label-show={t.show}
+    data-label-hide={t.hide}
+    class="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface-elevated/90"
+  >
+    {
+      items.map((item, idx) => {
+        const number = String(idx + 1).padStart(2, '0');
+        const panelId = `exp-panel-${idx}`;
+        const isFirst = idx === 0;
+
+        return (
+          <article
+            data-acc-item
+            data-open={isFirst ? 'true' : 'false'}
+            class="transition-colors duration-200 hover:bg-surface-subtle/35"
+          >
+            <div class="flex flex-col gap-4 px-5 py-5 sm:px-7 sm:py-6 md:grid md:grid-cols-[56px_1.3fr_1fr_auto] md:items-center md:gap-6">
+              <span
+                data-acc-num
+                class:list={[
+                  'font-mono text-lg font-medium tabular-nums transition-colors',
+                  isFirst ? 'text-accent' : 'text-ink-subtle',
+                ]}
+              >
+                {number}
+              </span>
+
+              <div>
+                <h3 class="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
+                  {item.role}
+                </h3>
+                <p class="mt-0.5 text-sm text-ink-muted">{item.company}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 md:flex-col md:items-start md:gap-1">
+                <span class="font-mono text-xs text-ink tabular-nums">
+                  {item.period} · {item.location}
+                </span>
+                <span class="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+                  {item.scale}
+                </span>
+              </div>
+
+              <div class="flex justify-start md:justify-end">
+                <button
+                  type="button"
+                  data-acc-trigger
+                  aria-expanded={isFirst ? 'true' : 'false'}
+                  aria-controls={panelId}
+                  class:list={[
+                    'inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-xs transition-all duration-200 cursor-pointer',
+                    isFirst
+                      ? 'border-accent bg-accent font-semibold text-accent-ink'
+                      : 'border-border bg-surface-subtle text-ink-muted hover:border-border-strong hover:text-ink',
+                  ]}
+                >
+                  <span data-acc-label>{isFirst ? t.hide : t.show}</span>
+                  <svg
+                    data-acc-chevron
+                    class:list={[
+                      'h-3.5 w-3.5 transition-transform duration-200',
+                      isFirst ? 'rotate-180' : 'rotate-0',
+                    ]}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div
+              id={panelId}
+              data-acc-content
+              data-open={isFirst ? 'true' : 'false'}
+              class="accordion-content"
+            >
+              <div class="accordion-inner">
+                <div class="border-t border-border/70 bg-surface/50 px-5 pt-5 pb-6 sm:px-7 md:pl-[88px]">
+                  <p class="max-w-3xl text-sm leading-relaxed text-ink-muted">
+                    {item.context}
+                  </p>
+
+                  <ul class="mt-4 space-y-3">
+                    {item.impacts.map((impact) => (
+                      <li class="flex items-start gap-3 text-sm leading-relaxed text-ink">
+                        <span
+                          class:list={[
+                            'mt-0.5 shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider',
+                            impact.highlight
+                              ? 'text-accent border-accent/40 bg-accent/10'
+                              : 'text-ink border-border-strong bg-surface-subtle',
+                          ]}
+                        >
+                          {impact.category}
+                        </span>
+                        <span>{impact.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div class="mt-5 flex flex-wrap gap-1.5">
+                    {item.stack.map((tech) => (
+                      <span class="rounded-full border border-border bg-surface-elevated px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const container = document.getElementById('experience-accordion');
+    if (!container) return;
+
+    const showLabel = container.getAttribute('data-label-show') || 'Ver';
+    const hideLabel = container.getAttribute('data-label-hide') || 'Ocultar';
+    const items = Array.from(container.querySelectorAll('[data-acc-item]'));
+
+    items.forEach((item) => {
+      const trigger = item.querySelector('[data-acc-trigger]');
+      const content = item.querySelector('[data-acc-content]');
+      const label = item.querySelector('[data-acc-label]');
+      const chevron = item.querySelector('[data-acc-chevron]');
+      const num = item.querySelector('[data-acc-num]');
+
+      if (!trigger || !content || !label || !chevron || !num) return;
+
+      trigger.addEventListener('click', () => {
+        const isOpen = item.getAttribute('data-open') === 'true';
+        const nextOpen = !isOpen;
+
+        item.setAttribute('data-open', String(nextOpen));
+        content.setAttribute('data-open', String(nextOpen));
+        trigger.setAttribute('aria-expanded', String(nextOpen));
+        label.textContent = nextOpen ? hideLabel : showLabel;
+
+        chevron.classList.toggle('rotate-180', nextOpen);
+        chevron.classList.toggle('rotate-0', !nextOpen);
+
+        num.classList.toggle('text-accent', nextOpen);
+        num.classList.toggle('text-ink-subtle', !nextOpen);
+
+        trigger.classList.toggle('border-accent', nextOpen);
+        trigger.classList.toggle('bg-accent', nextOpen);
+        trigger.classList.toggle('text-accent-ink', nextOpen);
+        trigger.classList.toggle('font-semibold', nextOpen);
+
+        trigger.classList.toggle('border-border', !nextOpen);
+        trigger.classList.toggle('bg-surface-subtle', !nextOpen);
+        trigger.classList.toggle('text-ink-muted', !nextOpen);
+        trigger.classList.toggle('hover:border-border-strong', !nextOpen);
+        trigger.classList.toggle('hover:text-ink', !nextOpen);
+      });
+    });
+  })();
+</script>

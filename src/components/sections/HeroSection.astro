@@ -1,0 +1,87 @@
+---
+import { siteConfig } from '@/data/site';
+import { uiContent, type Locale } from '@/i18n/ui';
+import CopyEmailButton from '@/components/CopyEmailButton.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const t = uiContent[locale];
+---
+
+<section id="inicio" class="pt-12 pb-14 sm:pt-16 sm:pb-20">
+  <!-- Fila superior editorial -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="font-mono text-xs tracking-wide text-ink-muted">
+      {t.hero.eyebrow}
+    </p>
+
+    {
+      siteConfig.availability.active && (
+        <span class="inline-flex items-center gap-2 rounded-full border border-border bg-surface-elevated/90 px-3 py-1 font-mono text-[11px] text-ink backdrop-blur-sm">
+          <span
+            class="h-2 w-2 rounded-full bg-accent"
+            aria-hidden="true"
+          />
+          {t.hero.availability}
+        </span>
+      )
+    }
+  </div>
+
+  <!-- Bloque Display Editorial -->
+  <div class="mt-8 sm:mt-11">
+    <h1 class="font-display text-4xl font-bold tracking-[-0.035em] text-ink leading-[0.98] sm:text-6xl lg:text-[4.65rem]">
+      <span class="block">{t.hero.headlineLine1}</span>
+      <span class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <span
+          class="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 font-mono text-xs font-semibold tracking-normal text-accent-ink sm:px-5 sm:py-2 sm:text-sm"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-accent-ink" aria-hidden="true"></span>
+          {t.hero.badge}
+        </span>
+        <span>{t.hero.headlineLine2}</span>
+      </span>
+    </h1>
+
+    <!-- Subtítulo + acciones -->
+    <div class="mt-7 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <p class="max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+        {t.hero.subheadline}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a
+          href="#sistemas"
+          class="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-semibold text-accent-ink transition-all hover:bg-accent-bright"
+        >
+          {t.hero.primaryCta}
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <CopyEmailButton
+          email={siteConfig.contact.email}
+          copiedLabel={t.copyEmail.copied}
+          variant="secondary"
+        />
+
+        <a
+          href={siteConfig.contact.cvUrl}
+          download
+          class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-4 py-2.5 font-mono text-xs text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+        >
+          {t.hero.secondaryCta}
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama minimalista de arquitectura en SVG -->
+  <div class="mt-10 sm:mt-12">
+    <ArchitectureDiagram locale={locale} />
+  </div>
+</section>

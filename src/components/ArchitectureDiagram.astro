@@ -1,0 +1,201 @@
+---
+import { uiContent, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const d = uiContent[locale].diagram;
+---
+
+<div
+  class="spotlight-card rounded-2xl p-4 sm:p-6"
+  aria-label={d.ariaLabel}
+>
+  <!-- Barra superior técnica del diagrama -->
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 font-mono text-[11px] text-ink-muted">
+    <div class="flex items-center gap-2">
+      <span class="inline-block h-2 w-2 rounded-full bg-accent"></span>
+      <span class="text-ink font-medium">{d.headerTitle}</span>
+      <span class="hidden text-ink-subtle sm:inline">{d.headerSub}</span>
+    </div>
+    <div class="flex items-center gap-3 text-[10px] text-ink-subtle">
+      <span>{d.tagLeft}</span>
+      <span aria-hidden="true">·</span>
+      <span class="text-accent font-medium">{d.tagRight}</span>
+    </div>
+  </div>
+
+  <!-- SVG responsivo adaptado a modo claro y oscuro con variables CSS -->
+  <div class="w-full overflow-x-auto">
+    <svg
+      viewBox="0 0 920 220"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      class="h-auto w-full min-w-[640px]"
+      role="img"
+      aria-labelledby="arch-svg-title"
+    >
+      <title id="arch-svg-title">{d.svgTitle}</title>
+
+      <defs>
+        <linearGradient id="pulse-grad-h" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color: var(--color-accent); stop-opacity: 0;" />
+          <stop offset="55%" style="stop-color: var(--color-accent); stop-opacity: 0.95;" />
+          <stop offset="100%" style="stop-color: var(--color-accent-bright); stop-opacity: 1;" />
+        </linearGradient>
+
+        <filter id="turquoise-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- CONEXIONES BASE -->
+      <path d="M 164 110 L 244 110" style="stroke: var(--color-border-strong);" stroke-width="1.8" />
+      <path d="M 412 110 L 492 110" style="stroke: var(--color-border-strong);" stroke-width="1.8" />
+      <path
+        d="M 328 74 L 328 42 Q 328 32 338 32 L 706 32 Q 716 32 716 42 L 716 50"
+        style="stroke: var(--color-border-strong);"
+        stroke-width="1.6"
+        stroke-dasharray="4 4"
+      />
+      <path
+        d="M 652 110 L 686 110 Q 696 110 696 120 L 696 154 Q 696 164 706 164 L 728 164"
+        style="stroke: var(--color-border-strong);"
+        stroke-width="1.8"
+      />
+      <path
+        d="M 652 96 L 686 96 Q 696 96 696 86 L 696 76 Q 696 66 706 66 L 728 66"
+        style="stroke: var(--color-border-strong);"
+        stroke-width="1.6"
+      />
+
+      <!-- PULSOS DE LUZ ANIMADOS EN CSS -->
+      <path
+        d="M 164 110 L 244 110"
+        stroke="url(#pulse-grad-h)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        filter="url(#turquoise-glow)"
+        class="svg-pulse-path"
+      />
+      <path
+        d="M 412 110 L 492 110"
+        stroke="url(#pulse-grad-h)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        filter="url(#turquoise-glow)"
+        class="svg-pulse-path svg-pulse-delay-1"
+      />
+      <path
+        d="M 652 110 L 686 110 Q 696 110 696 120 L 696 154 Q 696 164 706 164 L 728 164"
+        stroke="url(#pulse-grad-h)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        filter="url(#turquoise-glow)"
+        class="svg-pulse-path svg-pulse-delay-2"
+      />
+      <path
+        d="M 328 74 L 328 42 Q 328 32 338 32 L 706 32 Q 716 32 716 42 L 716 50"
+        style="stroke: var(--color-accent);"
+        stroke-opacity="0.85"
+        stroke-width="2"
+        stroke-linecap="round"
+        class="svg-pulse-path svg-pulse-delay-3"
+      />
+
+      <!-- Etiquetas de contrato sobre rutas -->
+      <text x="204" y="99" text-anchor="middle" style="fill: var(--color-ink-subtle);" font-family="JetBrains Mono, monospace" font-size="9.5">
+        {d.labelHttp}
+      </text>
+      <text x="452" y="99" text-anchor="middle" style="fill: var(--color-ink-subtle);" font-family="JetBrains Mono, monospace" font-size="9.5">
+        {d.labelEvents}
+      </text>
+      <text x="520" y="23" text-anchor="middle" style="fill: var(--color-ink-muted);" font-family="JetBrains Mono, monospace" font-size="9.5">
+        {d.labelCachePath}
+      </text>
+
+      <!-- NODO 1: CLIENTES -->
+      <g transform="translate(18, 74)">
+        <rect width="146" height="72" rx="12" style="fill: var(--svg-node-bg); stroke: var(--color-border);" stroke-width="1.5" />
+        <circle cx="20" cy="22" r="3.5" style="fill: var(--color-accent);" class="svg-node-dot" />
+        <text x="32" y="25" style="fill: var(--color-ink-muted);" font-family="JetBrains Mono, monospace" font-size="10">
+          {d.clientTag}
+        </text>
+        <text x="20" y="48" style="fill: var(--color-ink);" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">
+          {d.clientTitle}
+        </text>
+        <text x="20" y="62" style="fill: var(--color-ink-subtle);" font-family="JetBrains Mono, monospace" font-size="9.5">
+          {d.clientSub}
+        </text>
+      </g>
+
+      <!-- NODO 2: API & DOMINIO -->
+      <g transform="translate(244, 74)">
+        <rect width="168" height="72" rx="12" style="fill: var(--svg-core-bg); stroke: var(--color-accent);" stroke-opacity="0.65" stroke-width="1.5" />
+        <rect x="116" y="12" width="40" height="16" rx="8" style="fill: var(--color-accent);" />
+        <text x="136" y="23" text-anchor="middle" style="fill: var(--color-accent-ink);" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">
+          CORE
+        </text>
+        <text x="18" y="25" style="fill: var(--color-accent);" font-family="JetBrains Mono, monospace" font-size="10">
+          {d.apiTag}
+        </text>
+        <text x="18" y="48" style="fill: var(--color-ink);" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">
+          {d.apiTitle}
+        </text>
+        <text x="18" y="62" style="fill: var(--color-ink-muted);" font-family="JetBrains Mono, monospace" font-size="9.5">
+          {d.apiSub}
+        </text>
+      </g>
+
+      <!-- NODO 3: COLAS & WORKERS -->
+      <g transform="translate(492, 74)">
+        <rect width="160" height="72" rx="12" style="fill: var(--svg-node-bg); stroke: var(--color-border);" stroke-width="1.5" />
+        <circle cx="20" cy="22" r="3.5" style="fill: var(--color-accent); animation-delay: 0.6s;" class="svg-node-dot" />
+        <text x="32" y="25" style="fill: var(--color-ink-muted);" font-family="JetBrains Mono, monospace" font-size="10">
+          {d.queueTag}
+        </text>
+        <text x="20" y="48" style="fill: var(--color-ink);" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">
+          {d.queueTitle}
+        </text>
+        <text x="20" y="62" style="fill: var(--color-ink-subtle);" font-family="JetBrains Mono, monospace" font-size="9.5">
+          {d.queueSub}
+        </text>
+      </g>
+
+      <!-- NODO 4A: CACHÉ & ESTADO -->
+      <g transform="translate(728, 38)">
+        <rect width="174" height="62" rx="12" style="fill: var(--svg-node-bg); stroke: var(--color-border);" stroke-width="1.5" />
+        <text x="18" y="23" style="fill: var(--color-accent);" font-family="JetBrains Mono, monospace" font-size="10">
+          {d.cacheTag}
+        </text>
+        <text x="18" y="44" style="fill: var(--color-ink);" font-family="Space Grotesk, sans-serif" font-size="14.5" font-weight="700">
+          {d.cacheTitle}
+        </text>
+        <text x="18" y="55" style="fill: var(--color-ink-subtle);" font-family="JetBrains Mono, monospace" font-size="9">
+          {d.cacheSub}
+        </text>
+      </g>
+
+      <!-- NODO 4B: BASE RELACIONAL SQL -->
+      <g transform="translate(728, 128)">
+        <rect width="174" height="68" rx="12" style="fill: var(--svg-node-bg); stroke: var(--color-border);" stroke-width="1.5" />
+        <circle cx="154" cy="20" r="3.5" style="fill: var(--color-accent); animation-delay: 1.2s;" class="svg-node-dot" />
+        <text x="18" y="23" style="fill: var(--color-ink-muted);" font-family="JetBrains Mono, monospace" font-size="10">
+          {d.dbTag}
+        </text>
+        <text x="18" y="45" style="fill: var(--color-ink);" font-family="Space Grotesk, sans-serif" font-size="14.5" font-weight="700">
+          {d.dbTitle}
+        </text>
+        <text x="18" y="59" style="fill: var(--color-ink-subtle);" font-family="JetBrains Mono, monospace" font-size="9">
+          {d.dbSub}
+        </text>
+      </g>
+    </svg>
+  </div>
+</div>

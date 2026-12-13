@@ -1,0 +1,59 @@
+---
+title: "BlogSphere"
+subtitle: "Decoupled SPA + REST API architecture built with Laravel 11, Vue 3, TypeScript, and MySQL."
+period: "Full Stack · API + SPA"
+role: "Architecture & Full Stack"
+category: "Architecture"
+status: "Production"
+order: 3
+problem: "Preventing tight coupling between monolithic server templates and domain rules when handling multi-author authentication, drafts, and publishing."
+decisions:
+  - "Strict separation between the Laravel 11 + MySQL REST backend and a typed Vue 3 + TypeScript SPA."
+  - "Explicit content state transitions (draft vs. published) enforced at the backend boundary."
+  - "Typed client contracts and layered structure enabling independent frontend/backend evolution."
+outcome: "Maintainable full-stack architecture with crisp boundaries between relational persistence, domain rules, and reactive UI."
+metrics:
+  - label: "Backend"
+    value: "Laravel 11"
+  - label: "Client"
+    value: "Vue 3 + TS"
+  - label: "Storage"
+    value: "MySQL ACID"
+stack: ["Laravel 11", "PHP", "Vue 3", "TypeScript", "MySQL", "Node.js", "Sass"]
+architectureFlow: "Vue 3 SPA (TS) → Laravel 11 REST API → Domain Rules → MySQL"
+repoUrl: "https://github.com/JoseFelix007/blogsphere/"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Architectural problem
+
+Multi-author publishing looks simple on day one, yet degrades quickly when authorship rules, sessions, drafts, and publishing workflows get tangled inside server-rendered templates. The goal was to establish explicit boundaries across persistence, domain logic, and UI.
+
+## 2. Decoupled architecture
+
+<ArchitectureFlow
+  title="Layer boundaries in BlogSphere"
+  steps={[
+    { node: "1. Vue 3 Client", detail: "Typed TypeScript SPA focused on editor UX and state without duplicating business rules." },
+    { node: "2. API Boundary", detail: "Laravel 11 REST endpoints with strict validation, auth guards, and consistent payloads." },
+    { node: "3. Domain", detail: "Draft-to-published state transitions and ownership enforcement." },
+    { node: "4. MySQL", detail: "Normalized relational schema preserving referential integrity across authors and posts." }
+  ]}
+/>
+
+## 3. Key decisions
+
+<Decision
+  lang="en"
+  title="Decoupled Vue 3 + TypeScript SPA vs. tightly coupled Blade views"
+  chosen="Expose explicit REST contracts from Laravel 11 and consume them from a strictly typed Vue 3 client."
+  tradeoff="Adds JSON contract coordination and separate auth handling, but unlocks fluid editing UX and independent evolution of both tiers."
+/>
+
+## 4. Outcome
+
+- Clear separation between domain rules, relational storage, and client UI.
+- Clean foundation ready to add roles, moderation, or webhook integrations without rewriting the core.
+

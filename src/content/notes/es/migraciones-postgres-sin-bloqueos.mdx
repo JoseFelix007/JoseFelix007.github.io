@@ -1,0 +1,31 @@
+---
+title: "Migraciones en PostgreSQL sin bloquear escrituras en producción"
+summary: "Checklist práctica para añadir columnas, índices y restricciones sobre tablas grandes sin provocar colas de locks ni caídas de API."
+date: 2026-01-22
+topic: "Despliegues"
+readingTime: "3 min"
+---
+
+La mayoría de los incidentes durante despliegues no ocurren por errores de lógica en el código, sino por un `ALTER TABLE` que pide un `ACCESS EXCLUSIVE LOCK` mientras una transacción larga mantiene la tabla ocupada.
+
+## Reglas que aplico antes de aprobar una migración
+
+- **Definir `lock_timeout` siempre:** Prefiero que una migración aborte a los 3 segundos y se reintente antes que encolar todas las lecturas y escrituras de la aplicación detrás de ella.
+- **Índices siempre con `CONCURRENTLY`:** Fuera de bloques transaccionales explícitos, validando luego que no quedó un índice en estado `INVALID`.
+- **Restricciones en dos pasos:** Crear `CHECK (...) NOT VALID` (rápido, sin escaneo completo bajo bloqueo exclusivo) y luego ejecutar `VALIDATE CONSTRAINT` (solo `SHARE UPDATE EXCLUSIVE`).
+
+```sql
+SET lock_timeout = '3s';
+
+ALTER TABLE invoices
+  ADD CONSTRAINT invoices_amount_positive
+  CHECK (amount_cents >= 0) NOT VALID;
+
+ALTER TABLE invoices
+  VALIDATE CONSTRAINT invoices_amount_positive;
+```
+
+## Cuándo sí vale la pena una ventana
+
+Solo en reescrituras completas de tablas históricas donde el volumen de I/O compite con tráfico crítico y no conviene duplicar almacenamiento temporalmente. Incluso ahí, el plan se prueba antes contra una copia restaurada con volumen real.
+

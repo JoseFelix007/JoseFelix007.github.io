@@ -1,0 +1,31 @@
+---
+title: "Zero-lock PostgreSQL migrations in active production"
+summary: "Practical checklist for adding columns, indexes, and constraints on large tables without queuing locks or stalling API traffic."
+date: 2026-01-22
+topic: "Deployments"
+readingTime: "3 min"
+---
+
+Most deployment incidents are not caused by application logic bugs, but by an `ALTER TABLE` waiting for an `ACCESS EXCLUSIVE LOCK` behind a long-running query—blocking every read and write queued behind it.
+
+## Rules I apply before approving a migration
+
+- **Always set `lock_timeout`:** I would rather have a migration abort after 3 seconds and retry than stall every production request behind a lock queue.
+- **Create indexes `CONCURRENTLY`:** Run outside explicit transaction blocks and verify no `INVALID` index was left behind.
+- **Validate constraints in two steps:** Add `CHECK (...) NOT VALID` (metadata-only, fast) and then run `VALIDATE CONSTRAINT` under a lighter lock.
+
+```sql
+SET lock_timeout = '3s';
+
+ALTER TABLE invoices
+  ADD CONSTRAINT invoices_amount_positive
+  CHECK (amount_cents >= 0) NOT VALID;
+
+ALTER TABLE invoices
+  VALIDATE CONSTRAINT invoices_amount_positive;
+```
+
+## When a maintenance window still makes sense
+
+Only for full rewrites of massive historical tables where I/O saturation directly competes with critical traffic and temporary storage duplication is impractical—and even then, rehearse against a production-sized restore first.
+

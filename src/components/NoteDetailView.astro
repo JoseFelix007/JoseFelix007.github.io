@@ -1,0 +1,73 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/data/site';
+import { uiContent, V2_BASE, type Locale } from '@/i18n/ui';
+
+interface Props {
+  entry: CollectionEntry<'notes'>;
+  locale: Locale;
+  slug: string;
+}
+
+const { entry, locale, slug } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+const t = uiContent[locale].sections.notes;
+const backHref = `${V2_BASE}/${locale}/#notas`;
+const alternateUrl =
+  locale === 'es' ? `${V2_BASE}/en/notes/${slug}/` : `${V2_BASE}/es/notas/${slug}/`;
+
+const formattedDate = new Intl.DateTimeFormat(
+  locale === 'en' ? 'en-US' : 'es-ES',
+  {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }
+).format(data.date);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${data.title} · ${siteConfig.shortName}`}
+  description={data.summary}
+  alternateUrl={alternateUrl}
+>
+  <article class="py-12 sm:py-16">
+    <a
+      href={backHref}
+      class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors hover:text-accent"
+    >
+      <span aria-hidden="true">←</span>
+      {t.backLink}
+    </a>
+
+    <header class="mt-8 max-w-3xl border-b border-border pb-8">
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-muted">
+        <span class="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-accent">
+          {data.topic}
+        </span>
+        <time datetime={data.date.toISOString()} class="tabular-nums">
+          {formattedDate}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>{data.readingTime} {t.readingSuffix}</span>
+      </div>
+
+      <h1 class="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        {data.title}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-muted sm:text-lg">
+        {data.summary}
+      </p>
+    </header>
+
+    <div
+      class="prose prose-slate dark:prose-invert mt-10 max-w-3xl prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-a:text-accent prose-a:underline-offset-4 prose-code:font-mono prose-code:text-[0.85em] prose-pre:bg-transparent prose-pre:p-0"
+    >
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+

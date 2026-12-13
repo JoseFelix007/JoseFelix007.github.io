@@ -1,0 +1,59 @@
+---
+title: "Lox Interpreter"
+subtitle: "Interpreter for the Lox scripting language implemented in Go following compiler design specs."
+period: "Open Source · Compilers"
+role: "Author & Systems Dev"
+category: "Systems"
+status: "Architecture / OSS"
+order: 2
+problem: "Understanding how programming languages scan source text, construct structured representations, and emit deterministic runtime diagnostics."
+decisions:
+  - "Implemented in Go for static typing, explicit structs, and single-binary CLI execution."
+  - "Clear separation between lexical scanning, error reporting, and execution stages."
+  - "Automated CLI test harness in Bash aligned with CodeCrafters and Crafting Interpreters."
+outcome: "Working Lox interpreter with strict lexical tokenization, literal parsing, and deterministic exit codes."
+metrics:
+  - label: "Language"
+    value: "Go"
+  - label: "Reference"
+    value: "Lox Spec"
+  - label: "Runtime"
+    value: "CLI / Linux"
+stack: ["Go", "Bash", "Compilers", "Data Structures", "CLI"]
+architectureFlow: "Source (.lox) → Scanner / Tokenizer → AST / Parser → Evaluator → Stdout / Exit Codes"
+repoUrl: "https://github.com/JoseFelix007/my-interpreter-lox"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Context & engineering challenge
+
+Inspired by Robert Nystrom’s *Crafting Interpreters* and the CodeCrafters *Build Your Own Interpreter* track, this project implements a **Lox** language interpreter from scratch in **Go**, exercising data structures, lexical scanning, and clean modular architecture.
+
+## 2. Interpreter pipeline
+
+<ArchitectureFlow
+  title="Lox execution stages"
+  steps={[
+    { node: "1. CLI Loader", detail: "Reads .lox source files and handles execution flags and spec exit codes." },
+    { node: "2. Scanner / Lexer", detail: "Scans raw characters into lexemes and literals with line-accurate lexical errors." },
+    { node: "3. Representation", detail: "Models tokens and expressions cleanly for predictable evaluation." },
+    { node: "4. Verification", detail: "Automated Bash runner validates exact output against language test suites." }
+  ]}
+/>
+
+## 3. Decisions & trade-offs
+
+<Decision
+  lang="en"
+  title="Go as the implementation language"
+  chosen="Write the interpreter in Go instead of a dynamic language to get fast compilation and a zero-runtime standalone binary."
+  tradeoff="Requires modeling token variants and errors explicitly without class inheritance, resulting in highly readable, traceable systems code."
+/>
+
+## 4. Outcome
+
+- Practical mastery of lexical analysis, deterministic error handling, and interpreter architecture.
+- Strong reinforcement of systems software design, text processing, and automated CLI testing.
+

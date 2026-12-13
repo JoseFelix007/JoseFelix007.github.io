@@ -1,0 +1,449 @@
+---
+import '@/styles/global.css';
+import BackgroundGrid from '@/components/BackgroundGrid.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import CommandPalette from '@/components/CommandPalette.astro';
+import ShortcutsModal from '@/components/ShortcutsModal.astro';
+import { siteConfig } from '@/data/site';
+import { uiContent, V2_BASE, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+  title?: string;
+  description?: string;
+  alternateUrl?: string;
+}
+
+const {
+  locale = 'es',
+  title,
+  description,
+  alternateUrl,
+} = Astro.props;
+
+const t = uiContent[locale];
+const pageTitle = title ?? t.meta.title;
+const pageDescription = description ?? t.meta.description;
+const fallbackAlternate = locale === 'es' ? `${V2_BASE}/en/` : `${V2_BASE}/es/`;
+const targetSwitchUrl = alternateUrl ?? fallbackAlternate;
+const canonicalEs = locale === 'es' ? Astro.url.pathname : targetSwitchUrl;
+const canonicalEn = locale === 'en' ? Astro.url.pathname : targetSwitchUrl;
+---
+
+<!doctype html>
+<html lang={locale} class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={pageDescription} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#0B0D0F" id="meta-theme-color" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang="es" href={`https://josefelix007.github.io${canonicalEs}`} />
+    <link rel="alternate" hreflang="en" href={`https://josefelix007.github.io${canonicalEn}`} />
+    <link rel="alternate" hreflang="x-default" href={`https://josefelix007.github.io${V2_BASE}/es/`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{pageTitle}</title>
+
+    <!-- Prevención de FOUC: aplica preferencia de tema antes del primer render -->
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = stored ? stored === 'dark' : prefersDark || true;
+        document.documentElement.classList.toggle('dark', isDark);
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', isDark ? '#0B0D0F' : '#F7F9FA');
+      })();
+    </script>
+  </head>
+  <body
+    class="relative bg-transparent text-ink antialiased"
+    data-locale={locale}
+    data-base-prefix={V2_BASE}
+    data-switch-url={targetSwitchUrl}
+    data-email={siteConfig.contact.email}
+    data-msg-dark={t.announcements.darkEnabled}
+    data-msg-light={t.announcements.lightEnabled}
+    data-msg-copied={t.announcements.emailCopied}
+    data-msg-pulses-off={t.announcements.pulsesPaused}
+    data-msg-pulses-on={t.announcements.pulsesResumed}
+  >
+    <!-- Barra sutil de progreso de lectura/scroll -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed top-0 right-0 left-0 z-50 h-[2px] bg-transparent"
+    >
+      <div
+        id="scroll-progress"
+        class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-accent to-accent-bright transition-transform duration-75"
+      ></div>
+    </div>
+
+    <!-- Fondo minimalista modo dev: cuadrícula fina + 2 pulsos -->
+    <BackgroundGrid />
+
+    <!-- Enlace accesible para saltar navegación por teclado -->
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-accent-ink focus:shadow-lg"
+    >
+      {t.skipToContent}
+    </a>
+
+    <!-- Región accesible ARIA Live para lectores de pantalla -->
+    <div
+      id="a11y-announcer"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      class="sr-only"
+    ></div>
+
+    <!-- Toast visual discreto para feedback de shortcuts -->
+    <div
+      id="shortcut-toast"
+      aria-hidden="true"
+      class="pointer-events-none fixed right-5 bottom-5 z-50 translate-y-2 rounded-full border border-border-strong bg-surface-elevated/95 px-4 py-2 font-mono text-xs text-ink opacity-0 shadow-xl backdrop-blur-md transition-all duration-200"
+    ></div>
+
+    <Header locale={locale} alternateUrl={targetSwitchUrl} />
+
+    <main id="contenido" tabindex="-1" class="relative z-10 mx-auto w-full max-w-6xl px-5 outline-none sm:px-8">
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+
+    <CommandPalette locale={locale} alternateUrl={targetSwitchUrl} />
+    <ShortcutsModal locale={locale} />
+
+    <!-- Motor global ligero: Smooth Scroll cross-browser + Tema + Idioma + Shortcuts + Spotlight + Fade-up -->
+    <script is:inline>
+      (() => {
+        const body = document.body;
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const prefersReducedMotion = () => reducedMotionQuery.matches;
+
+        // 0. Anunciador accesible + Toast sutil
+        const announcer = document.getElementById('a11y-announcer');
+        const toast = document.getElementById('shortcut-toast');
+        let toastTimer = null;
+
+        const announce = (msg, showVisual = true) => {
+          if (!msg) return;
+          if (announcer) {
+            announcer.textContent = '';
+            requestAnimationFrame(() => {
+              announcer.textContent = msg;
+            });
+          }
+          if (showVisual && toast) {
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+              toast.classList.add('opacity-0', 'translate-y-2');
+              toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 1800);
+          }
+        };
+
+        // 1. Control de tema oscuro / claro
+        const syncThemeButtons = () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(isDark));
+          });
+          const meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', isDark ? '#0B0D0F' : '#F7F9FA');
+        };
+
+        const toggleTheme = () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          syncThemeButtons();
+          announce(isDark ? body.dataset.msgDark : body.dataset.msgLight);
+        };
+
+        syncThemeButtons();
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.addEventListener('click', toggleTheme);
+        });
+
+        // 2. Cambio de idioma preservando el hash actual
+        const switchLocale = () => {
+          const target = body.dataset.switchUrl;
+          if (!target) return;
+          const hash = window.location.hash || '';
+          window.location.href = `${target}${hash}`;
+        };
+
+        document.querySelectorAll('[data-lang-switch]').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            if (window.location.hash) {
+              e.preventDefault();
+              switchLocale();
+            }
+          });
+        });
+
+        // 3. Copiar email global
+        const copyEmail = async () => {
+          const email = body.dataset.email;
+          if (!email) return;
+          try {
+            await navigator.clipboard.writeText(email);
+            announce(body.dataset.msgCopied);
+          } catch {
+            window.location.href = `mailto:${email}`;
+          }
+        };
+
+        // 4. Alternar pulsos del fondo dev
+        const togglePulses = () => {
+          const bg = document.getElementById('dev-background');
+          if (!bg) return;
+          const paused = bg.classList.toggle('pulses-paused');
+          announce(paused ? body.dataset.msgPulsesOff : body.dataset.msgPulsesOn);
+        };
+
+        // 5. Smooth scroll compatible cross-browser con offset dinámico del header
+        let activeScrollRaf = null;
+        const cancelActiveScroll = () => {
+          if (activeScrollRaf !== null) {
+            cancelAnimationFrame(activeScrollRaf);
+            activeScrollRaf = null;
+          }
+        };
+
+        window.addEventListener('wheel', cancelActiveScroll, { passive: true });
+        window.addEventListener('touchstart', cancelActiveScroll, { passive: true });
+
+        const getTargetTop = (el) => {
+          const header = document.querySelector('header');
+          const offset = (header ? header.getBoundingClientRect().height : 64) + 20;
+          const top = el.getBoundingClientRect().top + window.scrollY - offset;
+          return Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+        };
+
+        const smoothScrollToElement = (el, hash) => {
+          if (!el) return;
+          cancelActiveScroll();
+
+          const targetY = getTargetTop(el);
+          if (hash) {
+            try {
+              history.pushState(null, '', hash);
+            } catch {
+              // Ignorar en contextos restringidos
+            }
+          }
+
+          if (prefersReducedMotion()) {
+            window.scrollTo(0, targetY);
+            return;
+          }
+
+          const startY = window.scrollY;
+          const delta = targetY - startY;
+          if (Math.abs(delta) < 2) return;
+
+          const duration = Math.min(700, Math.max(340, Math.abs(delta) * 0.45));
+          const startTime = performance.now();
+          const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+          const step = (now) => {
+            const elapsed = now - startTime;
+            const progress = Math.min(1, elapsed / duration);
+            window.scrollTo(0, startY + delta * easeOutCubic(progress));
+            if (progress < 1) {
+              activeScrollRaf = requestAnimationFrame(step);
+            } else {
+              activeScrollRaf = null;
+            }
+          };
+
+          activeScrollRaf = requestAnimationFrame(step);
+        };
+
+        const smoothScrollTo = (selector) => {
+          if (!selector) return false;
+          const id = selector.startsWith('#') ? selector.slice(1) : selector;
+          const target = document.getElementById(id);
+          if (!target) return false;
+          smoothScrollToElement(target, `#${id}`);
+          return true;
+        };
+
+        window.__smoothScrollTo = smoothScrollTo;
+        window.__portfolioActions = {
+          announce,
+          toggleTheme,
+          switchLocale,
+          copyEmail,
+          togglePulses,
+          smoothScrollTo,
+        };
+
+        // Intercepta clics en anclas de la misma página
+        document.addEventListener('click', (e) => {
+          const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
+          if (!link) return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === '_blank') return;
+
+          const href = link.getAttribute('href');
+          if (!href) return;
+
+          let hash = null;
+          if (href.startsWith('#') && href.length > 1) {
+            hash = href;
+          } else {
+            try {
+              const url = new URL(href, window.location.origin);
+              const normalize = (p) => p.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
+              if (
+                url.origin === window.location.origin &&
+                url.hash &&
+                normalize(url.pathname) === normalize(window.location.pathname)
+              ) {
+                hash = url.hash;
+              }
+            } catch {
+              // Ignorar URLs no válidas
+            }
+          }
+
+          if (!hash) return;
+          const target = document.getElementById(hash.slice(1));
+          if (!target) return;
+
+          e.preventDefault();
+          smoothScrollToElement(target, hash);
+        });
+
+        // 6. Atajos globales de teclado (ignorados al escribir o cuando hay modales abiertos)
+        const isTypingTarget = (el) => {
+          if (!(el instanceof HTMLElement)) return false;
+          const tag = el.tagName;
+          return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+        };
+
+        const isAnyModalOpen = () => {
+          const cmd = document.getElementById('command-palette');
+          const help = document.getElementById('shortcuts-modal');
+          return (
+            (cmd && !cmd.classList.contains('hidden')) ||
+            (help && !help.classList.contains('hidden'))
+          );
+        };
+
+        const sectionKeys = ['inicio', 'enfoque', 'experiencia', 'sistemas', 'stack', 'contacto'];
+
+        window.addEventListener('keydown', (e) => {
+          if (isTypingTarget(e.target)) return;
+
+          // '?' abre/cierra modal de atajos
+          if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            window.__toggleShortcutsModal?.();
+            return;
+          }
+
+          if (isAnyModalOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+
+          const key = e.key.toLowerCase();
+          if (key === 't') {
+            e.preventDefault();
+            toggleTheme();
+          } else if (key === 'l') {
+            e.preventDefault();
+            switchLocale();
+          } else if (key === 'c') {
+            e.preventDefault();
+            copyEmail();
+          } else if (key === 'p') {
+            e.preventDefault();
+            togglePulses();
+          } else if (/^[1-6]$/.test(key)) {
+            const targetId = sectionKeys[Number(key) - 1];
+            if (targetId) {
+              e.preventDefault();
+              if (!smoothScrollTo(`#${targetId}`)) {
+                const locale = body.dataset.locale || 'es';
+                const prefix = body.dataset.basePrefix || '';
+                window.location.href = `${prefix}/${locale}/#${targetId}`;
+              }
+            }
+          }
+        });
+
+        // 7. Barra superior de progreso de scroll
+        const progressBar = document.getElementById('scroll-progress');
+        if (progressBar) {
+          let scrollRaf = null;
+          const updateProgress = () => {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+            progressBar.style.transform = `scaleX(${ratio})`;
+            scrollRaf = null;
+          };
+
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (scrollRaf === null) scrollRaf = requestAnimationFrame(updateProgress);
+            },
+            { passive: true }
+          );
+          updateProgress();
+        }
+
+        // 8. Spotlight radial exclusivo para resaltar cards interactivos
+        if (!prefersReducedMotion()) {
+          document.querySelectorAll('.spotlight-card').forEach((card) => {
+            if (card.dataset.spotBound === 'true') return;
+            card.dataset.spotBound = 'true';
+            card.addEventListener(
+              'pointermove',
+              (e) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--card-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--card-y', `${e.clientY - rect.top}px`);
+              },
+              { passive: true }
+            );
+          });
+        }
+
+        // 9. Fade-up progresivo con IntersectionObserver
+        const revealNodes = document.querySelectorAll('.reveal');
+        if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+          revealNodes.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -28px 0px' }
+        );
+
+        revealNodes.forEach((el) => observer.observe(el));
+      })();
+    </script>
+  </body>
+</html>

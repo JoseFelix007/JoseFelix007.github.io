@@ -1,0 +1,22 @@
+---
+title: "Por qué elegí un monolito modular antes que microservicios en un equipo de 5"
+summary: "Cómo delimitar dominios, esquemas de datos y fronteras de contrato sin pagar el impuesto operativo de una red distribuida prematura."
+date: 2026-02-14
+topic: "Trade-offs"
+readingTime: "4 min"
+---
+
+Cuando un equipo pequeño arranca con cinco microservicios, rara vez obtiene desacoplamiento real: suele construir un **monolito distribuido** con despliegues coordinados, latencia de red y depuración más lenta.
+
+## Qué problema resuelve realmente un monolito modular
+
+En lugar de separar procesos por red desde el primer mes, aplicamos tres reglas estrictas dentro de un mismo binario/repositorio:
+
+1. **Contratos internos explícitos:** Cada módulo expone únicamente una fachada pública (`index.ts`). Importar tablas o modelos internos de otro dominio falla en CI mediante reglas de lint.
+2. **Propiedad de datos por módulo:** Ningún módulo ejecuta `JOIN` directo contra tablas ajenas; si necesita datos de otro contexto, consulta su interfaz de dominio o consume un evento interno.
+3. **Extracción barata cuando exista evidencia:** Solo cuando un módulo demuestra un perfil de carga distinto (por ejemplo, procesamiento intensivo de CPU o aislamiento de fallos) se extrae a un servicio independiente.
+
+## El trade-off que aceptas
+
+Compartir runtime exige disciplina en el pool de conexiones y en límites de memoria. A cambio, el equipo despliega cambios transversales en minutos, mantiene transacciones ACID donde importan y evita administrar service discovery o versionado de RPC antes de necesitarlo.
+

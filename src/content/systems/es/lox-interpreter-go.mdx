@@ -1,0 +1,58 @@
+---
+title: "Lox Interpreter"
+subtitle: "Intérprete del lenguaje de scripting Lox implementado en Go siguiendo especificaciones de compiladores."
+period: "Open Source · Compiladores"
+role: "Autor & Systems Dev"
+category: "Sistemas"
+status: "Arquitectura / OSS"
+order: 2
+problem: "Entender cómo los lenguajes procesan texto fuente, construyen representaciones estructuradas y reportan errores determinísticos en tiempo de ejecución."
+decisions:
+  - "Implementación en Go aprovechando tipado estático, structs explícitos y rendimiento nativo de CLI."
+  - "Separación clara entre análisis léxico (scanner/tokenizer), manejo de errores y flujo de ejecución."
+  - "Automatización de pruebas y ejecución por scripts en Bash siguiendo el track de CodeCrafters."
+outcome: "Intérprete funcional para Lox basado en Crafting Interpreters con manejo estricto de tokens, literales y códigos de salida."
+metrics:
+  - label: "Lenguaje"
+    value: "Go"
+  - label: "Referencia"
+    value: "Lox Spec"
+  - label: "Entorno"
+    value: "CLI / Linux"
+stack: ["Go", "Bash", "Compiladores", "Estructuras de datos", "CLI"]
+architectureFlow: "Código Fuente (.lox) → Scanner / Tokenizer → AST / Parser → Evaluador → Stdout / Exit Codes"
+repoUrl: "https://github.com/JoseFelix007/my-interpreter-lox"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Contexto y reto técnico
+
+Basado en el libro *Crafting Interpreters* de Robert Nystrom y el desafío *Build Your Own Interpreter* de CodeCrafters, este proyecto aborda desde cero el diseño de un intérprete para el lenguaje **Lox**, poniendo a prueba estructuras de datos, procesamiento de texto y diseño modular en **Go**.
+
+## 2. Pipeline de interpretación
+
+<ArchitectureFlow
+  title="Etapas del intérprete Lox"
+  steps={[
+    { node: "1. Lectura CLI", detail: "Carga el archivo fuente .lox y administra flags de ejecución y códigos de error." },
+    { node: "2. Scanner / Lexer", detail: "Recorre caracteres, agrupa lexemas, identifica literales y reporta errores léxicos por línea." },
+    { node: "3. Representación", detail: "Estructura tokens y expresiones de forma predecible y fácil de depurar." },
+    { node: "4. Validación", detail: "Suite automatizada en Bash verifica salidas exactas contra la especificación." }
+  ]}
+/>
+
+## 3. Decisiones y trade-offs
+
+<Decision
+  title="Go como lenguaje de implementación"
+  chosen="Usar Go en lugar de un lenguaje dinámico o con sobrecarga de VM para obtener compilación rápida y un binario único."
+  tradeoff="Exige modelar explícitamente tipos de tokens y errores sin herencia clásica, pero genera código sumamente claro y fácil de rastrear."
+/>
+
+## 4. Resultado
+
+- Dominio práctico de tokenización, manejo determinístico de errores y arquitectura de intérpretes.
+- Base sólida en diseño de software de sistemas, procesamiento de texto y pruebas CLI automatizadas.
+

@@ -1,0 +1,58 @@
+---
+title: "VLampp — LAMPP Switcher"
+subtitle: "Herramienta CLI en Bash para alternar múltiples versiones de XAMPP/LAMPP en Linux sin reinstalar."
+period: "Open Source · Linux Tooling"
+role: "Autor & DevEx"
+category: "Tooling"
+status: "Arquitectura / OSS"
+order: 4
+problem: "Dar soporte simultáneo a sistemas legacy (PHP 5.6 / 7.1) y proyectos modernos en Linux obliga a cambiar entornos LAMPP constantemente, generando fricción y errores manuales."
+decisions:
+  - "Script liviano en Bash sin dependencias pesadas para correr en cualquier distribución Linux."
+  - "Gestión limpia de perfiles y rutas activas para conmutar versiones sin destruir configuraciones locales."
+  - "Enfoque directo en productividad diaria y automatización del entorno de desarrollo local."
+outcome: "Cambio inmediato entre versiones de LAMPP desde terminal, eliminando reinstalaciones manuales en mantenimiento multi-proyecto."
+metrics:
+  - label: "Runtime"
+    value: "Bash / Linux"
+  - label: "Overhead"
+    value: "Cero deps"
+  - label: "Uso"
+    value: "Multi-PHP"
+stack: ["Bash", "Linux", "CLI", "DevEx", "LAMPP"]
+architectureFlow: "Comando CLI (vlampp) → Validación de perfil → Cambio de enlace activo → Reinicio controlado"
+repoUrl: "https://github.com/JoseFelix007/vlampp/"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Problema real en el día a día
+
+Cuando mantienes aplicaciones heredadas junto con proyectos recientes en PHP dentro de Linux, cambiar manualmente entre instalaciones de XAMPP/LAMPP es propenso a errores, lento y rompe configuraciones locales con facilidad.
+
+## 2. Flujo de operación
+
+<ArchitectureFlow
+  title="Conmutación controlada de entornos locales"
+  steps={[
+    { node: "1. Invocación CLI", detail: "Selección directa desde la terminal de la versión objetivo de LAMPP." },
+    { node: "2. Verificación", detail: "Comprueba existencia del entorno y evita cambios en estados inconsistentes." },
+    { node: "3. Switch", detail: "Alterna la versión activa manteniendo intactas las instalaciones paralelas." },
+    { node: "4. Entorno listo", detail: "El desarrollador continúa trabajando sin reconfigurar Apache ni PHP a mano." }
+  ]}
+/>
+
+## 3. Decisión técnica
+
+<Decision
+  title="Bash nativo vs. herramienta en un runtime pesado"
+  chosen="Escribir la utilidad directamente en Bash para integrarse de forma instantánea en cualquier entorno Linux."
+  tradeoff="Menor expresividad que un binario en Go, pero instalación trivial, portabilidad inmediata y cero dependencias adicionales."
+/>
+
+## 4. Resultado
+
+- Optimización real del flujo local al alternar proyectos PHP de distintas generaciones.
+- Ejemplo práctico de mentalidad DevEx: automatizar la fricción operativa con herramientas simples.
+

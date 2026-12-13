@@ -1,0 +1,532 @@
+---
+import { siteConfig } from '@/data/site';
+import { getLocalePrefix, uiContent, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternateUrl: string;
+}
+
+const { locale, alternateUrl } = Astro.props;
+const t = uiContent[locale].palette;
+const base = getLocalePrefix(locale);
+
+interface PaletteAction {
+  id: string;
+  group: 'nav' | 'actions';
+  label: string;
+  hint: string;
+  keywords: string;
+  type:
+    | 'anchor'
+    | 'copy-email'
+    | 'external'
+    | 'download'
+    | 'toggle-pulses'
+    | 'toggle-theme'
+    | 'switch-lang'
+    | 'open-shortcuts';
+  target: string;
+}
+
+const github = siteConfig.contact.socials.find((s) => s.id === 'github');
+const linkedin = siteConfig.contact.socials.find((s) => s.id === 'linkedin');
+
+const actions: PaletteAction[] = [
+  {
+    id: 'nav-inicio',
+    group: 'nav',
+    label: t.items.home,
+    hint: '1',
+    keywords: 'home hero inicio arquitectura diagram',
+    type: 'anchor',
+    target: `${base}/#inicio`,
+  },
+  {
+    id: 'nav-enfoque',
+    group: 'nav',
+    label: t.items.approach,
+    hint: '2',
+    keywords: 'bento enfoque approach proceso steps design',
+    type: 'anchor',
+    target: `${base}/#enfoque`,
+  },
+  {
+    id: 'nav-experiencia',
+    group: 'nav',
+    label: t.items.experience,
+    hint: '3',
+    keywords: 'trabajo work career empresas production experience',
+    type: 'anchor',
+    target: `${base}/#experiencia`,
+  },
+  {
+    id: 'nav-sistemas',
+    group: 'nav',
+    label: t.items.systems,
+    hint: '4',
+    keywords: 'proyectos projects sistemas systems case studies',
+    type: 'anchor',
+    target: `${base}/#sistemas`,
+  },
+  ...(siteConfig.features.showArchitectureNotes
+    ? [
+        {
+          id: 'nav-notas',
+          group: 'nav' as const,
+          label: t.items.notes,
+          hint: '#notas',
+          keywords: 'notas notes articles tradeoffs postgres outbox',
+          type: 'anchor' as const,
+          target: `${base}/#notas`,
+        },
+      ]
+    : []),
+  {
+    id: 'nav-stack',
+    group: 'nav',
+    label: t.items.stack,
+    hint: '5',
+    keywords: 'stack tech backend infra data frontend',
+    type: 'anchor',
+    target: `${base}/#stack`,
+  },
+  {
+    id: 'nav-contacto',
+    group: 'nav',
+    label: t.items.contact,
+    hint: '6',
+    keywords: 'contacto contact about email',
+    type: 'anchor',
+    target: `${base}/#contacto`,
+  },
+  {
+    id: 'act-theme',
+    group: 'actions',
+    label: t.items.toggleTheme,
+    hint: 'T',
+    keywords: 'theme tema dark light oscuro claro mode',
+    type: 'toggle-theme',
+    target: 'theme',
+  },
+  {
+    id: 'act-lang',
+    group: 'actions',
+    label: t.items.toggleLang,
+    hint: 'L',
+    keywords: 'language idioma english spanish ingles espanol es en',
+    type: 'switch-lang',
+    target: alternateUrl,
+  },
+  {
+    id: 'act-email',
+    group: 'actions',
+    label: `${t.items.copyEmail} (${siteConfig.contact.email})`,
+    hint: 'C',
+    keywords: 'email correo copy copiar contact mail',
+    type: 'copy-email',
+    target: siteConfig.contact.email,
+  },
+  {
+    id: 'act-shortcuts',
+    group: 'actions',
+    label: t.items.openShortcuts,
+    hint: '?',
+    keywords: 'shortcuts atajos teclado keyboard help ayuda',
+    type: 'open-shortcuts',
+    target: 'shortcuts',
+  },
+  {
+    id: 'act-pulses',
+    group: 'actions',
+    label: t.items.togglePulses,
+    hint: 'P',
+    keywords: 'pulsos pulses grid animation dev background pause',
+    type: 'toggle-pulses',
+    target: 'toggle',
+  },
+  ...(github
+    ? [
+        {
+          id: 'act-github',
+          group: 'actions' as const,
+          label: t.items.openGithub,
+          hint: github.handle,
+          keywords: 'github code repos open source',
+          type: 'external' as const,
+          target: github.href,
+        },
+      ]
+    : []),
+  ...(linkedin
+    ? [
+        {
+          id: 'act-linkedin',
+          group: 'actions' as const,
+          label: t.items.openLinkedin,
+          hint: linkedin.handle,
+          keywords: 'linkedin profile network',
+          type: 'external' as const,
+          target: linkedin.href,
+        },
+      ]
+    : []),
+  {
+    id: 'act-cv',
+    group: 'actions',
+    label: t.items.downloadCv,
+    hint: 'jose-felix-cv.pdf',
+    keywords: 'cv curriculum resume pdf download descargar',
+    type: 'download',
+    target: siteConfig.contact.cvUrl,
+  },
+  {
+    id: 'act-v1',
+    group: 'actions',
+    label: t.items.openV1,
+    hint: '/v1/',
+    keywords: 'v1 anterior legacy old version portfolio',
+    type: 'anchor',
+    target: `/v1/${locale}/`,
+  },
+];
+
+const groupDefs = [
+  { key: 'nav' as const, label: t.groupNav },
+  { key: 'actions' as const, label: t.groupActions },
+];
+---
+
+<div
+  id="command-palette"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cmd-palette-title"
+  data-copied-text={uiContent[locale].copyEmail.copied}
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-sm"
+>
+  <div
+    id="command-palette-panel"
+    class="w-full max-w-xl overflow-hidden rounded-2xl border border-border-strong bg-surface-elevated shadow-2xl"
+  >
+    <h2 id="cmd-palette-title" class="sr-only">{t.title}</h2>
+
+    <!-- Barra de búsqueda -->
+    <div class="flex items-center gap-3 border-b border-border px-4 py-3.5">
+      <svg
+        class="h-4 w-4 shrink-0 text-accent"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+
+      <input
+        id="command-palette-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t.placeholder}
+        class="w-full bg-transparent text-sm text-ink placeholder:text-ink-subtle focus:outline-none"
+      />
+
+      <kbd
+        class="shrink-0 rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-muted"
+      >
+        ESC
+      </kbd>
+    </div>
+
+    <!-- Resultados -->
+    <div
+      id="command-palette-list"
+      class="max-h-[55vh] overflow-y-auto p-2"
+      role="listbox"
+    >
+      {
+        groupDefs.map((group) => (
+          <div data-cmd-group={group.key} class="mb-2 last:mb-0">
+            <div class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+              {group.label}
+            </div>
+            <div class="space-y-0.5">
+              {actions
+                .filter((a) => a.group === group.key)
+                .map((action) => (
+                  <button
+                    type="button"
+                    role="option"
+                    data-cmd-item
+                    data-cmd-type={action.type}
+                    data-cmd-target={action.target}
+                    data-cmd-search={`${action.label} ${action.keywords} ${action.hint}`.toLowerCase()}
+                    class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
+                  >
+                    <span class="flex items-center gap-2.5 truncate">
+                      <span
+                        data-cmd-dot
+                        class="h-1.5 w-1.5 shrink-0 rounded-full bg-border-strong"
+                        aria-hidden="true"
+                      />
+                      <span data-cmd-label class="truncate font-medium">
+                        {action.label}
+                      </span>
+                    </span>
+                    <span
+                      data-cmd-hint
+                      class="shrink-0 font-mono text-[11px] text-ink-subtle"
+                    >
+                      {action.hint}
+                    </span>
+                  </button>
+                ))}
+            </div>
+          </div>
+        ))
+      }
+
+      <p
+        id="command-palette-empty"
+        class="hidden px-3 py-8 text-center font-mono text-xs text-ink-subtle"
+      >
+        {t.empty}
+      </p>
+    </div>
+
+    <!-- Pie de atajos -->
+    <div
+      class="flex items-center justify-between border-t border-border bg-surface/60 px-4 py-2.5 font-mono text-[11px] text-ink-subtle"
+    >
+      <div class="flex items-center gap-3">
+        <span><kbd class="text-ink-muted">↑↓</kbd> {t.moveHint}</span>
+        <span><kbd class="text-ink-muted">↵</kbd> {t.runHint}</span>
+      </div>
+      <span><kbd class="text-ink-muted">⌘K</kbd> / <kbd class="text-ink-muted">Ctrl+K</kbd></span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('command-palette');
+    const panel = document.getElementById('command-palette-panel');
+    const input = document.getElementById('command-palette-input');
+    const emptyState = document.getElementById('command-palette-empty');
+    if (!modal || !panel || !input) return;
+
+    const allItems = Array.from(modal.querySelectorAll('[data-cmd-item]'));
+    const allGroups = Array.from(modal.querySelectorAll('[data-cmd-group]'));
+    let activeIndex = 0;
+    let lastFocused = null;
+
+    const getVisibleItems = () =>
+      allItems.filter((item) => !item.classList.contains('hidden'));
+
+    const highlightActive = () => {
+      const visible = getVisibleItems();
+      visible.forEach((item, idx) => {
+        const isActive = idx === activeIndex;
+        item.setAttribute('aria-selected', String(isActive));
+        item.classList.toggle('bg-accent', isActive);
+        item.classList.toggle('text-accent-ink', isActive);
+        item.classList.toggle('text-ink-muted', !isActive);
+
+        const dot = item.querySelector('[data-cmd-dot]');
+        const hint = item.querySelector('[data-cmd-hint]');
+        if (dot) {
+          dot.classList.toggle('bg-accent-ink', isActive);
+          dot.classList.toggle('bg-border-strong', !isActive);
+        }
+        if (hint) {
+          hint.classList.toggle('text-accent-ink/80', isActive);
+          hint.classList.toggle('text-ink-subtle', !isActive);
+        }
+      });
+    };
+
+    const filterItems = (query) => {
+      const q = query.trim().toLowerCase();
+      allItems.forEach((item) => {
+        const text = item.getAttribute('data-cmd-search') || '';
+        item.classList.toggle('hidden', q.length > 0 && !text.includes(q));
+      });
+
+      allGroups.forEach((group) => {
+        const hasVisible = group.querySelector('[data-cmd-item]:not(.hidden)');
+        group.classList.toggle('hidden', !hasVisible);
+      });
+
+      const visible = getVisibleItems();
+      if (emptyState) emptyState.classList.toggle('hidden', visible.length > 0);
+      activeIndex = 0;
+      highlightActive();
+    };
+
+    const openPalette = () => {
+      const shortcuts = document.getElementById('shortcuts-modal');
+      if (shortcuts && !shortcuts.classList.contains('hidden')) {
+        shortcuts.classList.add('hidden');
+        shortcuts.classList.remove('flex');
+      }
+
+      lastFocused = document.activeElement;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      input.value = '';
+      filterItems('');
+      requestAnimationFrame(() => input.focus());
+    };
+
+    const closePalette = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (lastFocused instanceof HTMLElement) lastFocused.focus();
+    };
+
+    const executeItem = async (item) => {
+      const type = item.getAttribute('data-cmd-type');
+      const target = item.getAttribute('data-cmd-target');
+      if (!type || !target) return;
+
+      if (type === 'anchor') {
+        closePalette();
+        const hashIdx = target.indexOf('#');
+        const hash = hashIdx >= 0 ? target.slice(hashIdx) : '';
+        if (hash && typeof window.__smoothScrollTo === 'function' && window.__smoothScrollTo(hash)) {
+          return;
+        }
+        window.location.href = target;
+        return;
+      }
+
+      if (type === 'toggle-theme') {
+        window.__portfolioActions?.toggleTheme();
+        closePalette();
+        return;
+      }
+
+      if (type === 'switch-lang') {
+        closePalette();
+        window.__portfolioActions?.switchLocale();
+        return;
+      }
+
+      if (type === 'open-shortcuts') {
+        closePalette();
+        window.__toggleShortcutsModal?.();
+        return;
+      }
+
+      if (type === 'toggle-pulses') {
+        window.__portfolioActions?.togglePulses();
+        closePalette();
+        return;
+      }
+
+      if (type === 'copy-email') {
+        const hint = item.querySelector('[data-cmd-hint]');
+        try {
+          await navigator.clipboard.writeText(target);
+          window.__portfolioActions?.announce(document.body.dataset.msgCopied, false);
+          if (hint) {
+            const prev = hint.textContent;
+            hint.textContent = modal.dataset.copiedText || 'Copied!';
+            setTimeout(() => {
+              hint.textContent = prev;
+              closePalette();
+            }, 600);
+          } else {
+            closePalette();
+          }
+        } catch {
+          window.location.href = `mailto:${target}`;
+          closePalette();
+        }
+        return;
+      }
+
+      if (type === 'external') {
+        window.open(target, '_blank', 'noopener,noreferrer');
+        closePalette();
+        return;
+      }
+
+      if (type === 'download') {
+        const a = document.createElement('a');
+        a.href = target;
+        a.download = '';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        closePalette();
+      }
+    };
+
+    document.querySelectorAll('[data-open-palette]').forEach((btn) => {
+      btn.addEventListener('click', openPalette);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) openPalette();
+        else closePalette();
+        return;
+      }
+
+      if (modal.classList.contains('hidden')) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePalette();
+        return;
+      }
+
+      const visible = getVisibleItems();
+      if (!visible.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % visible.length;
+        highlightActive();
+        visible[activeIndex]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + visible.length) % visible.length;
+        highlightActive();
+        visible[activeIndex]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const current = visible[activeIndex];
+        if (current) executeItem(current);
+      }
+    });
+
+    input.addEventListener('input', () => filterItems(input.value));
+
+    modal.addEventListener('click', (e) => {
+      if (!panel.contains(e.target)) closePalette();
+    });
+
+    allItems.forEach((item) => {
+      item.addEventListener('mouseenter', () => {
+        const visible = getVisibleItems();
+        const idx = visible.indexOf(item);
+        if (idx >= 0) {
+          activeIndex = idx;
+          highlightActive();
+        }
+      });
+      item.addEventListener('click', () => executeItem(item));
+    });
+  })();
+</script>

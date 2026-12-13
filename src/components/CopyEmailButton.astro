@@ -1,0 +1,93 @@
+---
+interface Props {
+  email: string;
+  copiedLabel?: string;
+  variant?: 'primary' | 'secondary';
+}
+
+const { email, copiedLabel = '¡Copiado!', variant = 'secondary' } = Astro.props;
+
+const baseClass =
+  variant === 'primary'
+    ? 'bg-accent text-accent-ink border-accent hover:bg-accent-bright font-semibold'
+    : 'bg-surface-elevated text-ink border-border hover:border-accent/70 hover:text-accent';
+---
+
+<button
+  type="button"
+  data-copy-email={email}
+  data-copied-label={copiedLabel}
+  aria-live="polite"
+  class={`group relative inline-flex items-center gap-2 rounded-full border px-4 py-2.5 font-mono text-xs transition-all duration-200 cursor-pointer ${baseClass}`}
+>
+  <svg
+    data-icon-copy
+    class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-105"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+  </svg>
+
+  <svg
+    data-icon-check
+    class="hidden h-3.5 w-3.5 shrink-0"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20 6 9 17l-5-5"></path>
+  </svg>
+
+  <span data-copy-label>{email}</span>
+</button>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('[data-copy-email]');
+    buttons.forEach((button) => {
+      if (button.dataset.bound === 'true') return;
+      button.dataset.bound = 'true';
+      let timer = null;
+
+      button.addEventListener('click', async () => {
+        const email = button.getAttribute('data-copy-email');
+        const copiedText = button.getAttribute('data-copied-label') || 'Copied!';
+        const label = button.querySelector('[data-copy-label]');
+        const copyIcon = button.querySelector('[data-icon-copy]');
+        const checkIcon = button.querySelector('[data-icon-check]');
+        if (!email || !label) return;
+
+        try {
+          await navigator.clipboard.writeText(email);
+          if (timer) clearTimeout(timer);
+
+          label.textContent = copiedText;
+          copyIcon?.classList.add('hidden');
+          checkIcon?.classList.remove('hidden');
+          button.classList.add('!bg-accent', '!text-accent-ink', '!border-accent');
+          window.__portfolioActions?.announce(document.body.dataset.msgCopied, false);
+
+          timer = setTimeout(() => {
+            label.textContent = email;
+            copyIcon?.classList.remove('hidden');
+            checkIcon?.classList.add('hidden');
+            button.classList.remove('!bg-accent', '!text-accent-ink', '!border-accent');
+          }, 1900);
+        } catch {
+          window.location.href = `mailto:${email}`;
+        }
+      });
+    });
+  })();
+</script>

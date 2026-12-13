@@ -1,0 +1,64 @@
+---
+title: "FlexPhp Framework"
+subtitle: "Framework MVC ligero en PHP 8 desarrollado desde cero con enrutamiento declarativo por atributos."
+period: "Open Source · PHP Core"
+role: "Autor & Arquitectura"
+category: "Arquitectura"
+status: "Arquitectura / OSS"
+order: 1
+problem: "Depender de frameworks completos como cajas negras dificulta depurar ciclos de vida HTTP, reflexión y rendimiento real bajo carga en PHP."
+decisions:
+  - "Enrutamiento declarativo usando atributos nativos de PHP 8 directamente sobre controladores."
+  - "Arquitectura MVC limpia con separación explícita de router, controladores, modelos y vistas."
+  - "Cero dependencias externas en el núcleo para controlar cada capa del ciclo request/response."
+outcome: "Base minimalista y extensible en PHP puro que expone con transparencia el funcionamiento interno de un framework web moderno."
+metrics:
+  - label: "Dependencias"
+    value: "0 externas"
+  - label: "Enrutamiento"
+    value: "PHP 8 Attrs"
+  - label: "Patrón"
+    value: "MVC puro"
+stack: ["PHP 8", "OOP", "Reflection API", "MVC", "HTTP"]
+architectureFlow: "HTTP Request → Front Controller → Attribute Router → Controller → Model / View"
+repoUrl: "https://github.com/JoseFelix007/flex-php/"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Problema y motivación técnica
+
+En producción con frameworks maduros como Laravel es fácil dar por sentadas piezas críticas: cómo se resuelven rutas, cómo se inyectan dependencias o cómo se aísla la capa de presentación. **FlexPhp** nació para construir esas primitivas desde cero en PHP puro, priorizando diseño limpio, claridad de contratos y seguridad base.
+
+## 2. Flujo del ciclo HTTP
+
+<ArchitectureFlow
+  title="Ciclo de vida de una petición en FlexPhp"
+  steps={[
+    { node: "1. Front Controller", detail: "Punto de entrada único que normaliza la petición HTTP y prepara el contexto." },
+    { node: "2. Attribute Router", detail: "Inspecciona atributos de PHP 8 en controladores para resolver verbo y ruta." },
+    { node: "3. Controller", detail: "Ejecuta reglas de entrada, delega lógica de dominio y coordina el modelo." },
+    { node: "4. Response / View", detail: "Renderiza vistas o respuestas estructuradas manteniendo bajo acoplamiento." }
+  ]}
+/>
+
+## 3. Decisiones clave y trade-offs
+
+<Decision
+  title="Atributos nativos de PHP 8 vs. archivo central de rutas"
+  chosen="Declarar rutas mediante atributos nativos sobre los métodos de cada controlador utilizando la Reflection API de PHP."
+  tradeoff="Requiere inspección de metadatos en tiempo de resolución (candidata a caché en producción), pero elimina la desincronización entre archivos de rutas y controladores."
+/>
+
+<Decision
+  title="Núcleo sin dependencias externas"
+  chosen="Implementar el enrutador, abstracciones HTTP y capa MVC únicamente con la biblioteca estándar de PHP."
+  tradeoff="Implica escribir manualmente utilidades que librerías PSR ya resuelven, a cambio de control total sobre cada línea ejecutada."
+/>
+
+## 4. Resultado
+
+- Comprensión profunda de cómo escalan y se depuran frameworks MVC en PHP.
+- Código modular y extensible listo como laboratorio de pruebas para patrones de backend y seguridad web.
+

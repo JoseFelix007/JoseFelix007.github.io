@@ -1,0 +1,22 @@
+---
+title: "Why I choose a modular monolith over microservices for a 5-person team"
+summary: "How to enforce domain boundaries, data ownership, and explicit contracts without paying the operational tax of premature distribution."
+date: 2026-02-14
+topic: "Trade-offs"
+readingTime: "4 min"
+---
+
+When a small team starts with five microservices, it rarely gets true decoupling—it usually builds a **distributed monolith** with coordinated deploys, network latency, and slower debugging.
+
+## What a modular monolith actually solves
+
+Instead of splitting processes across the network on month one, enforce three strict rules inside one repository and deployable unit:
+
+1. **Explicit internal facades:** Every module exposes a single public contract (`index.ts` or public service interface). Importing another domain’s internal models fails CI lint checks.
+2. **Data ownership per module:** No module runs direct `JOIN`s against tables owned by another bounded context; cross-domain access goes through explicit interfaces or domain events.
+3. **Cheap extraction when evidence arrives:** Only when a module exhibits a distinct load or failure-isolation profile do you extract it into an independent service.
+
+## The trade-off you accept
+
+Sharing a runtime demands discipline around connection pools and memory budgets. In return, the team ships cross-cutting changes in minutes, keeps ACID transactions where they matter, and avoids running service discovery before it earns its keep.
+

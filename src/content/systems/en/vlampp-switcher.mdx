@@ -1,0 +1,59 @@
+---
+title: "VLampp — LAMPP Switcher"
+subtitle: "Lightweight Bash CLI for switching multiple XAMPP/LAMPP versions on Linux without reinstalling."
+period: "Open Source · Linux Tooling"
+role: "Author & DevEx"
+category: "Tooling"
+status: "Architecture / OSS"
+order: 4
+problem: "Supporting legacy PHP systems (5.6 / 7.1) alongside modern apps on Linux forces constant LAMPP switches, creating manual setup friction and broken local configs."
+decisions:
+  - "Pure Bash CLI with zero external dependencies so it runs across any Linux distribution."
+  - "Clean profile and active-path switching without mutating underlying LAMPP installations."
+  - "Built directly for daily terminal productivity and predictable local DevEx."
+outcome: "Instant terminal switching between LAMPP versions, removing manual reinstalls during multi-project maintenance."
+metrics:
+  - label: "Runtime"
+    value: "Bash / Linux"
+  - label: "Overhead"
+    value: "Zero deps"
+  - label: "Scope"
+    value: "Multi-PHP"
+stack: ["Bash", "Linux", "CLI", "DevEx", "LAMPP"]
+architectureFlow: "CLI Command (vlampp) → Profile Validation → Active Symlink Switch → Controlled Restart"
+repoUrl: "https://github.com/JoseFelix007/vlampp/"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Real day-to-day problem
+
+When maintaining legacy applications alongside modern PHP projects on Linux, manually swapping XAMPP/LAMPP stacks is slow, error-prone, and constantly breaks local configuration files.
+
+## 2. Operational flow
+
+<ArchitectureFlow
+  title="Controlled local environment switching"
+  steps={[
+    { node: "1. CLI Call", detail: "Select target LAMPP version directly from the terminal." },
+    { node: "2. Guardrails", detail: "Validates target profile existence to avoid partial or inconsistent switches." },
+    { node: "3. Switch", detail: "Updates active environment pointers while keeping sibling installs intact." },
+    { node: "4. Ready", detail: "Developer resumes work immediately without hand-editing Apache or PHP configs." }
+  ]}
+/>
+
+## 3. Technical decision
+
+<Decision
+  lang="en"
+  title="Native Bash vs. heavier runtime CLI"
+  chosen="Author the utility directly in Bash so it integrates effortlessly into any Linux workstation."
+  tradeoff="Less expressive than a compiled Go binary, but offers trivial installation, instant portability, and zero dependencies."
+/>
+
+## 4. Outcome
+
+- Tangible productivity boost when switching across multi-generation PHP codebases.
+- Practical example of DevEx engineering: automating operational friction with minimal tooling.
+

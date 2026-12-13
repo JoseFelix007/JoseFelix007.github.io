@@ -1,0 +1,22 @@
+---
+title: "El patrón Outbox transaccional sin añadir infraestructura exótica"
+summary: "Cómo garantizar consistencia entre base de datos y colas de eventos usando únicamente PostgreSQL y un worker idempotente."
+date: 2025-11-30
+topic: "Patrones"
+readingTime: "4 min"
+---
+
+Un error clásico al integrar colas o webhooks es escribir primero en PostgreSQL y luego publicar el evento en RabbitMQ, SQS o HTTP. Si el proceso cae entre ambas operaciones —o el broker falla momentáneamente—, el estado guardado y el evento emitido quedan desincronizados para siempre.
+
+## La solución mínima viable
+
+En la misma transacción donde mutas tu entidad de negocio, insertas una fila en `outbox_events`. Si la transacción hace `ROLLBACK`, el evento nunca existió. Si hace `COMMIT`, el evento está persistido de forma durable.
+
+Un worker separado lee pendientes en lotes con `FOR UPDATE SKIP LOCKED`, publica hacia el destino externo y marca la fila como procesada.
+
+## El detalle que casi todos olvidan
+
+El patrón Outbox garantiza entrega **at-least-once**, nunca *exactly-once* por sí solo. Si el worker publica el mensaje y muere justo antes de marcar `processed_at`, el siguiente intento volverá a enviarlo.
+
+Por eso la otra mitad obligatoria del diseño es que **el consumidor sea idempotente** usando el `event_id` como clave única de deduplicación.
+

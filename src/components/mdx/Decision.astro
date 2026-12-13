@@ -1,0 +1,39 @@
+---
+interface Props {
+  title: string;
+  chosen: string;
+  tradeoff: string;
+  lang?: 'es' | 'en';
+}
+
+const { title, chosen, tradeoff, lang = 'es' } = Astro.props;
+const labels =
+  lang === 'en'
+    ? {
+        heading: 'Architecture decision',
+        chosen: 'Chosen approach',
+        tradeoff: 'Accepted trade-off',
+      }
+    : {
+        heading: 'Decisión de arquitectura',
+        chosen: 'Opción elegida',
+        tradeoff: 'Trade-off aceptado',
+      };
+---
+
+<aside class="not-prose my-6 rounded-xl border border-border bg-surface-elevated p-5">
+  <div class="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent">
+    <span class="inline-block h-1.5 w-1.5 rounded-full bg-accent"></span>
+    {labels.heading} · {title}
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <p class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">{labels.chosen}</p>
+      <p class="mt-1 text-sm leading-relaxed text-ink">{chosen}</p>
+    </div>
+    <div class="border-t border-border pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">{labels.tradeoff}</p>
+      <p class="mt-1 text-sm leading-relaxed text-ink-muted">{tradeoff}</p>
+    </div>
+  </div>
+</aside>

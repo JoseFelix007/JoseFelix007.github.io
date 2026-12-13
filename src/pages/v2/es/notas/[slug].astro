@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import NoteDetailView from '@/components/NoteDetailView.astro';
+
+export async function getStaticPaths() {
+  const notes = await getCollection(
+    'notes',
+    ({ id, data }) => id.startsWith('es/') && !data.draft
+  );
+  return notes.map((entry) => {
+    const slug = entry.id.replace(/^es\//, '');
+    return {
+      params: { slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+---
+
+<NoteDetailView entry={entry} locale="es" slug={slug} />
+

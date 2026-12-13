@@ -1,0 +1,251 @@
+---
+import { siteConfig } from '@/data/site';
+import { getLocalePrefix, uiContent, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternateUrl: string;
+}
+
+const { locale, alternateUrl } = Astro.props;
+const t = uiContent[locale];
+const base = getLocalePrefix(locale);
+
+const navItems = [
+  { id: 'inicio', label: t.nav.home, href: `${base}/#inicio` },
+  { id: 'enfoque', label: t.nav.approach, href: `${base}/#enfoque` },
+  { id: 'experiencia', label: t.nav.experience, href: `${base}/#experiencia` },
+  { id: 'sistemas', label: t.nav.systems, href: `${base}/#sistemas` },
+  ...(siteConfig.features.showArchitectureNotes
+    ? [{ id: 'notas', label: t.nav.notes, href: `${base}/#notas` }]
+    : []),
+  { id: 'stack', label: t.nav.stack, href: `${base}/#stack` },
+  { id: 'contacto', label: t.nav.contact, href: `${base}/#contacto` },
+];
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-border/80 bg-surface/80 backdrop-blur-md"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+    <!-- Marca editorial -->
+    <a
+      href={`${base}/`}
+      class="group flex shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-ink transition-colors hover:text-accent"
+    >
+      <span
+        class="inline-flex h-2.5 w-2.5 rounded-full bg-accent transition-transform group-hover:scale-110"
+        aria-hidden="true"
+      ></span>
+      <span>{siteConfig.brand}</span>
+    </a>
+
+    <!-- Navegación limpia con pill activo -->
+    <nav aria-label={t.nav.ariaLabel} class="hidden items-center gap-0.5 lg:flex">
+      {
+        navItems.map((item, idx) => (
+          <a
+            href={item.href}
+            data-nav-link={item.id}
+            class:list={[
+              'rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-colors duration-200',
+              idx === 0
+                ? 'bg-accent font-semibold text-accent-ink'
+                : 'text-ink-muted hover:bg-surface-subtle hover:text-ink',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Controles: Idioma (L), Tema (T), Atajos (?), Paleta (⌘K) y menú móvil -->
+    <div class="flex items-center gap-1.5">
+      <!-- Cambio de idioma ES / EN -->
+      <a
+        href={alternateUrl}
+        data-lang-switch
+        aria-label={t.switchAria}
+        title={`${t.switchAria} (L)`}
+        class="inline-flex h-9 items-center justify-center rounded-full border border-border bg-surface-elevated px-3 font-mono text-xs font-medium text-ink-muted transition-colors hover:border-accent/70 hover:text-ink"
+      >
+        {t.switchLabel}
+      </a>
+
+      <!-- Cambio de tema claro / oscuro -->
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label={t.nav.themeToggleAria}
+        title={`${t.nav.themeToggleAria} (T)`}
+        aria-pressed="true"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated text-ink-muted transition-colors hover:border-accent/70 hover:text-ink cursor-pointer"
+      >
+        <!-- Sol (visible en modo oscuro) -->
+        <svg
+          class="hidden h-4 w-4 dark:block"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <!-- Luna (visible en modo claro) -->
+        <svg
+          class="block h-4 w-4 dark:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+
+      <!-- Atajos de teclado (?) -->
+      <button
+        type="button"
+        data-open-shortcuts
+        aria-label={t.nav.shortcutsAria}
+        title={`${t.nav.shortcutsAria} (?)`}
+        class="hidden h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated font-mono text-xs font-medium text-ink-muted transition-colors hover:border-accent/70 hover:text-ink sm:inline-flex cursor-pointer"
+      >
+        ?
+      </button>
+
+      <!-- Command Palette (⌘K) -->
+      <button
+        type="button"
+        data-open-palette
+        aria-label={`${t.palette.title} (Ctrl+K / Cmd+K)`}
+        class="group inline-flex h-9 items-center gap-2 rounded-full border border-border bg-surface-elevated px-3 font-mono text-xs text-ink-muted transition-all hover:border-accent/70 hover:text-ink cursor-pointer"
+      >
+        <svg
+          class="h-3.5 w-3.5 text-ink-subtle transition-colors group-hover:text-accent"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <span class="hidden md:inline">{t.nav.navigate}</span>
+        <kbd
+          class="rounded border border-border-strong bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink transition-colors group-hover:border-accent/50 group-hover:text-accent"
+        >
+          ⌘K
+        </kbd>
+      </button>
+
+      <!-- Botón menú móvil -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t.nav.openMenu}
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated text-ink-muted transition-colors hover:border-accent/60 hover:text-ink lg:hidden cursor-pointer"
+      >
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú móvil desplegable -->
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-border bg-surface-elevated/95 px-5 py-4 backdrop-blur-md lg:hidden"
+  >
+    <nav aria-label={t.nav.mobileAriaLabel} class="flex flex-wrap gap-2">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            data-mobile-nav-link
+            class="rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden', isOpen);
+        menuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+
+      mobileMenu.querySelectorAll('[data-mobile-nav-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    const navLinks = Array.from(document.querySelectorAll('[data-nav-link]'));
+    if (!navLinks.length || !('IntersectionObserver' in window)) return;
+
+    const setActive = (id) => {
+      navLinks.forEach((link) => {
+        const active = link.getAttribute('data-nav-link') === id;
+        link.setAttribute('aria-current', active ? 'true' : 'false');
+        link.classList.toggle('bg-accent', active);
+        link.classList.toggle('text-accent-ink', active);
+        link.classList.toggle('font-semibold', active);
+        link.classList.toggle('text-ink-muted', !active);
+        link.classList.toggle('hover:bg-surface-subtle', !active);
+        link.classList.toggle('hover:text-ink', !active);
+      });
+    };
+
+    const sections = navLinks
+      .map((l) => document.getElementById(l.getAttribute('data-nav-link') || ''))
+      .filter(Boolean);
+
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target?.id) setActive(visible.target.id);
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+  })();
+</script>
