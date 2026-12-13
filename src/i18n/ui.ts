@@ -125,6 +125,7 @@ export interface LocalizedContent {
       title: string;
       subtitle: string;
       heading: string;
+      portraitAlt: string;
       paragraphs: string[];
       educationLabel: string;
       degree: string;
@@ -167,6 +168,7 @@ export interface LocalizedContent {
       openShortcuts: string;
       openGithub: string;
       openLinkedin: string;
+      openWhatsapp: string;
       downloadCv: string;
       openV1: string;
     };
@@ -372,6 +374,7 @@ export const uiContent: Record<Locale, LocalizedContent> = {
         title: 'Sobre mí y Contacto',
         subtitle: 'Forma real de trabajar, formación base y canal directo para conversar.',
         heading: 'Ingeniería con criterio de sistemas',
+        portraitAlt: 'Retrato de José Felix, Backend Engineer y Software Architect',
         paragraphs: [
           'Soy egresado de Ingeniería Informática (PUCP, Perú), enfocado en diseñar y operar software que siga siendo mantenible años después de su lanzamiento. Trabajo principalmente en ecosistemas .NET, Laravel/PHP y Java, apoyado en Linux, SQL y frontends claros en Vue y React.',
           'Me interesa entender el porqué detrás de cada trade-off arquitectónico antes que perseguir modas. Fuera de la terminal suelo estar en juegos de mesa de estrategia: igual que un sistema en producción, un buen tablero exige leer dependencias, anticipar cuellos de botella y adaptarse con criterio.',
@@ -422,6 +425,7 @@ export const uiContent: Record<Locale, LocalizedContent> = {
         openShortcuts: 'Ver todos los atajos de teclado',
         openGithub: 'Abrir GitHub',
         openLinkedin: 'Abrir LinkedIn',
+        openWhatsapp: 'Escribir por WhatsApp',
         downloadCv: 'Descargar CV (PDF)',
         openV1: 'Ver versión anterior (v1)',
       },
@@ -625,6 +629,7 @@ export const uiContent: Record<Locale, LocalizedContent> = {
         title: 'About & Contact',
         subtitle: 'How I work, academic background, and a direct line to start a conversation.',
         heading: 'Systems-minded engineering',
+        portraitAlt: 'Portrait of José Felix, Backend Engineer and Software Architect',
         paragraphs: [
           'I hold a Computer Engineering degree from PUCP (Peru) and focus on designing and operating software that stays maintainable years after launch. My core work spans .NET, Laravel/PHP, and Java ecosystems, backed by Linux, SQL, and clean frontends in Vue and React.',
           'I care deeply about the why behind every architectural trade-off rather than chasing hype. Away from the terminal, you will find me playing strategy board games—much like production systems, a good board rewards reading dependencies, anticipating bottlenecks, and adapting deliberately.',
@@ -675,6 +680,7 @@ export const uiContent: Record<Locale, LocalizedContent> = {
         openShortcuts: 'View all keyboard shortcuts',
         openGithub: 'Open GitHub',
         openLinkedin: 'Open LinkedIn',
+        openWhatsapp: 'Message on WhatsApp',
         downloadCv: 'Download CV (PDF)',
         openV1: 'View previous version (v1)',
       },
@@ -711,6 +717,12 @@ export const uiContent: Record<Locale, LocalizedContent> = {
     },
   },
 };
+
+export function withBase(path: string): string {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const clean = path.replace(/^\/+/, '');
+  return `${base}/${clean}`;
+}
 
 export function getLocalePrefix(locale: Locale): string {
   return `${V2_BASE}/${locale}`;

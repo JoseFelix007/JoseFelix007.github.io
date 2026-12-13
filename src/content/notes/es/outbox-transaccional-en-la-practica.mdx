@@ -4,6 +4,7 @@ summary: "Cómo garantizar consistencia entre base de datos y colas de eventos u
 date: 2025-11-30
 topic: "Patrones"
 readingTime: "4 min"
+draft: true
 ---
 
 Un error clásico al integrar colas o webhooks es escribir primero en PostgreSQL y luego publicar el evento en RabbitMQ, SQS o HTTP. Si el proceso cae entre ambas operaciones —o el broker falla momentáneamente—, el estado guardado y el evento emitido quedan desincronizados para siempre.

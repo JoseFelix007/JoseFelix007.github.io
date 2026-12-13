@@ -1,0 +1,66 @@
+---
+title: "Haki Code Theme"
+subtitle: "Tema oscuro para Visual Studio Code optimizado para legibilidad en PHP y JavaScript/TypeScript, publicado en VS Marketplace y Open VSX."
+period: "Open Source · DevEx"
+role: "Autor & Diseño de Tokens"
+category: "Producto"
+status: "Publicado · OSS"
+order: 3
+problem: "Muchos temas oscuros saturan el contraste o colapsan tokens clave en PHP, JavaScript y TypeScript, provocando fatiga visual durante sesiones largas de depuración."
+decisions:
+  - "Jerarquía semántica de tokens TextMate diferenciando tipos, variables, operadores y palabras clave en PHP y JS/TS."
+  - "Empaquetado y distribución automatizada hacia Visual Studio Marketplace y Open VSX Registry."
+  - "Paleta equilibrada de fondo oscuro con acentos controlados para mantener foco en lectura prolongada."
+outcome: "Tema publicado y mantenible en ambos registros oficiales de editores compatibles con VS Code (VS Code, VSCodium, Cursor)."
+metrics:
+  - label: "Distribución"
+    value: "VS Mkt + OVSX"
+  - label: "Foco sintaxis"
+    value: "PHP · JS/TS"
+  - label: "Formato"
+    value: "TextMate JSON"
+stack: ["VS Code API", "TextMate Scopes", "JSON", "Node.js", "Open VSX"]
+architectureFlow: "Tokens Semánticos → Scopes PHP / JS / TS → Build VSIX → VS Marketplace & Open VSX"
+repoUrl: "https://github.com/JoseFelix007/haki-code-theme"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Problema y enfoque DevEx
+
+En sesiones largas leyendo código legacy en PHP y servicios modernos en TypeScript/JavaScript, el resaltado de sintaxis funciona como una capa de señal visual: cuando demasiados elementos compiten por el mismo brillo, detectar errores de tipo, asignaciones o flujos de control cuesta más esfuerzo cognitivo.
+
+**Haki Code Theme** surge para diseñar una paleta consistente y orientada a legibilidad real en el editor, publicada tanto en **Visual Studio Marketplace** como en **Open VSX Registry**.
+
+## 2. Flujo de tokens y distribución
+
+<ArchitectureFlow
+  title="De especificación de tokens a publicación dual"
+  steps={[
+    { node: "1. Paleta Base", detail: "Definición de superficies oscuras, bordes del workbench y jerarquía de contraste." },
+    { node: "2. TextMate Scopes", detail: "Mapeo fino de scopes específicos para PHP, JavaScript, TypeScript y HTML/CSS." },
+    { node: "3. Empaquetado", detail: "Generación de artefacto .vsix verificando metadatos, licencia y vista previa." },
+    { node: "4. Publicación Dual", detail: "Distribución simultánea en Visual Studio Marketplace y Open VSX Registry." }
+  ]}
+/>
+
+## 3. Decisiones clave
+
+<Decision
+  title="Publicación dual en VS Marketplace y Open VSX"
+  chosen="Mantener compatibilidad y despliegue tanto en el registro oficial de Microsoft como en Open VSX."
+  tradeoff="Exige sincronizar versiones en dos canales de publicación, pero permite instalar el tema sin pasos manuales en VS Code, VSCodium y forks basados en Code-OSS."
+/>
+
+<Decision
+  title="Contraste semántico antes que saturación estética"
+  chosen="Reservar los tonos más vivos únicamente para delimitadores críticos, funciones y tokens relevantes en PHP y JS/TS."
+  tradeoff="Apariencia más sobria en capturas promocionales, a cambio de menor fatiga visual tras varias horas de código continuo."
+/>
+
+## 4. Resultado
+
+- Tema estable disponible en **Visual Studio Marketplace** y **Open VSX Registry**.
+- Ejemplo práctico de atención a la experiencia del desarrollador (DevEx) y publicación de herramientas reutilizables.
+

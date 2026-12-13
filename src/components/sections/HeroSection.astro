@@ -1,6 +1,6 @@
 ---
 import { siteConfig } from '@/data/site';
-import { uiContent, type Locale } from '@/i18n/ui';
+import { uiContent, withBase, type Locale } from '@/i18n/ui';
 import CopyEmailButton from '@/components/CopyEmailButton.astro';
 import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
 
@@ -10,6 +10,7 @@ interface Props {
 
 const { locale = 'es' } = Astro.props;
 const t = uiContent[locale];
+const cvHref = withBase(siteConfig.contact.cvUrl);
 ---
 
 <section id="inicio" class="pt-12 pb-14 sm:pt-16 sm:pb-20">
@@ -69,8 +70,8 @@ const t = uiContent[locale];
         />
 
         <a
-          href={siteConfig.contact.cvUrl}
-          download
+          href={cvHref}
+          download="jose-felix-cv.pdf"
           class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-4 py-2.5 font-mono text-xs text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
         >
           {t.hero.secondaryCta}

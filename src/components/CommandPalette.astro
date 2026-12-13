@@ -1,6 +1,6 @@
 ---
 import { siteConfig } from '@/data/site';
-import { getLocalePrefix, uiContent, type Locale } from '@/i18n/ui';
+import { getLocalePrefix, uiContent, withBase, type Locale } from '@/i18n/ui';
 
 interface Props {
   locale: Locale;
@@ -31,6 +31,8 @@ interface PaletteAction {
 
 const github = siteConfig.contact.socials.find((s) => s.id === 'github');
 const linkedin = siteConfig.contact.socials.find((s) => s.id === 'linkedin');
+const whatsapp = siteConfig.contact.socials.find((s) => s.id === 'whatsapp');
+const cvHref = withBase(siteConfig.contact.cvUrl);
 
 const actions: PaletteAction[] = [
   {
@@ -171,6 +173,19 @@ const actions: PaletteAction[] = [
         },
       ]
     : []),
+  ...(whatsapp
+    ? [
+        {
+          id: 'act-whatsapp',
+          group: 'actions' as const,
+          label: t.items.openWhatsapp,
+          hint: whatsapp.handle,
+          keywords: 'whatsapp chat mensaje message contacto phone',
+          type: 'external' as const,
+          target: whatsapp.href,
+        },
+      ]
+    : []),
   {
     id: 'act-cv',
     group: 'actions',
@@ -178,7 +193,7 @@ const actions: PaletteAction[] = [
     hint: 'jose-felix-cv.pdf',
     keywords: 'cv curriculum resume pdf download descargar',
     type: 'download',
-    target: siteConfig.contact.cvUrl,
+    target: cvHref,
   },
   {
     id: 'act-v1',
@@ -462,7 +477,7 @@ const groupDefs = [
       if (type === 'download') {
         const a = document.createElement('a');
         a.href = target;
-        a.download = '';
+        a.download = 'jose-felix-cv.pdf';
         a.rel = 'noopener';
         document.body.appendChild(a);
         a.click();

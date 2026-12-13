@@ -27,8 +27,8 @@ const stackByLocale: Record<Locale, StackLayer[]> = {
           usage: 'Servicios web, aplicaciones desktop y evolución de sistemas de facturación',
         },
         {
-          name: 'PHP / Laravel',
-          usage: 'Plataformas SaaS, APIs REST, diseño MVC y soporte de sistemas legacy',
+          name: 'PHP / Phalcon & Laravel',
+          usage: 'Motores de reservas, integraciones de pagos/OTA, SaaS y sistemas legacy',
         },
         {
           name: 'Java (8 / 11)',
@@ -104,8 +104,8 @@ const stackByLocale: Record<Locale, StackLayer[]> = {
           usage: 'Web services, desktop apps, and enterprise billing platforms',
         },
         {
-          name: 'PHP / Laravel',
-          usage: 'SaaS platforms, REST APIs, MVC internals, and legacy system stewardship',
+          name: 'PHP / Phalcon & Laravel',
+          usage: 'Booking engines, payment & OTA integrations, SaaS APIs, and legacy stewardship',
         },
         {
           name: 'Java (8 / 11)',

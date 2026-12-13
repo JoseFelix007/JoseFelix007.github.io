@@ -1,0 +1,68 @@
+---
+title: "Haki Code Theme"
+subtitle: "Dark Visual Studio Code theme tuned for PHP and JavaScript/TypeScript readability, published on VS Marketplace and Open VSX."
+period: "Open Source · DevEx"
+role: "Author & Token Design"
+category: "Product"
+status: "Published · OSS"
+order: 3
+problem: "Many dark themes over-saturate contrast or collapse key syntax tokens in PHP, JavaScript, and TypeScript, increasing eye strain during long debugging sessions."
+decisions:
+  - "Semantic TextMate token hierarchy distinguishing types, variables, operators, and keywords across PHP and JS/TS."
+  - "Automated VSIX packaging and dual publishing to Visual Studio Marketplace and Open VSX Registry."
+  - "Balanced dark workbench palette with restrained accents tuned for sustained code reading."
+outcome: "Published, maintainable dark theme available across both major VS Code extension registries (VS Code, VSCodium, Cursor)."
+metrics:
+  - label: "Registries"
+    value: "VS Mkt + OVSX"
+  - label: "Syntax focus"
+    value: "PHP · JS/TS"
+  - label: "Format"
+    value: "TextMate JSON"
+stack: ["VS Code API", "TextMate Scopes", "JSON", "Node.js", "Open VSX"]
+architectureFlow: "Semantic Tokens → PHP / JS / TS Scopes → VSIX Build → VS Marketplace & Open VSX"
+repoUrl: "https://github.com/JoseFelix007/haki-code-theme"
+---
+
+import Decision from '@/components/mdx/Decision.astro';
+import ArchitectureFlow from '@/components/mdx/ArchitectureFlow.astro';
+
+## 1. Problem & DevEx focus
+
+During long hours reading legacy PHP alongside modern TypeScript/JavaScript codebases, syntax highlighting acts as a visual signal layer: when too many tokens compete at the same luminance, spotting type mismatches, control flow, or assignments takes extra cognitive load.
+
+**Haki Code Theme** was crafted to provide calm, high-legibility syntax contrast and distributed on both **Visual Studio Marketplace** and **Open VSX Registry**.
+
+## 2. Token pipeline & distribution
+
+<ArchitectureFlow
+  title="From token specification to dual registry release"
+  steps={[
+    { node: "1. Base Palette", detail: "Defines dark editor surfaces, subtle workbench borders, and contrast tiers." },
+    { node: "2. TextMate Scopes", detail: "Fine-tuned scope rules targeting PHP, JavaScript, TypeScript, and markup." },
+    { node: "3. VSIX Packaging", detail: "Builds release artifacts with validated manifest metadata and previews." },
+    { node: "4. Dual Publishing", detail: "Ships simultaneously to Visual Studio Marketplace and Open VSX Registry." }
+  ]}
+/>
+
+## 3. Key decisions
+
+<Decision
+  lang="en"
+  title="Dual distribution on VS Marketplace and Open VSX"
+  chosen="Publish releases to both Microsoft’s official Marketplace and the open-source Open VSX Registry."
+  tradeoff="Requires keeping two distribution registries in sync, in exchange for one-click installs across VS Code, VSCodium, and Code-OSS forks."
+/>
+
+<Decision
+  lang="en"
+  title="Semantic contrast over flashy saturation"
+  chosen="Reserve higher-contrast accents strictly for structural tokens, function signatures, and key PHP/JS/TS constructs."
+  tradeoff="More understated in marketing screenshots, while markedly reducing eye fatigue across multi-hour engineering sessions."
+/>
+
+## 4. Outcome
+
+- Published, open-source theme accessible from **Visual Studio Marketplace** and **Open VSX Registry**.
+- Practical reflection of DevEx craftsmanship and shipping developer tooling end to end.
+

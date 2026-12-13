@@ -1,5 +1,6 @@
 ---
 import SectionHeader from '@/components/SectionHeader.astro';
+import { siteConfig } from '@/data/site';
 import { getStackByDomain } from '@/data/stack';
 import { uiContent, type Locale } from '@/i18n/ui';
 
@@ -10,10 +11,11 @@ interface Props {
 const { locale = 'es' } = Astro.props;
 const t = uiContent[locale].sections.stack;
 const layers = getStackByDomain(locale);
+const sectionIndex = siteConfig.features.showArchitectureNotes ? '05' : '04';
 ---
 
 <section id="stack" class="reveal border-t border-border py-16 sm:py-20">
-  <SectionHeader index="05" title={t.title} subtitle={t.subtitle} />
+  <SectionHeader index={sectionIndex} title={t.title} subtitle={t.subtitle} />
 
   <div class="grid gap-5 lg:grid-cols-3">
     {

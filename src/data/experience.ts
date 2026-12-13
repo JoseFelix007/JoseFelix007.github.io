@@ -18,9 +18,38 @@ export interface ExperienceItem {
 const experienceByLocale: Record<Locale, ExperienceItem[]> = {
   es: [
     {
+      company: 'IGM Web (Grupo Hotusa)',
+      role: 'Desarrollador Full Stack',
+      period: 'Mar 2026 — Presente',
+      location: 'Remoto · Hotelería',
+      scale: 'Reservas · Pasarelas de pago & Canales OTA',
+      context:
+        'Desarrollo backend y full stack sobre plataformas de distribución hotelera, conectando motores de reserva con múltiples pasarelas de pago y portales OTA.',
+      impacts: [
+        {
+          category: 'Arquitectura',
+          highlight: true,
+          detail:
+            'Desarrollo y evolución de servicios backend y módulos web en PHP con Phalcon y Laravel sobre flujos críticos de reservas hoteleras.',
+        },
+        {
+          category: 'Integraciones',
+          highlight: true,
+          detail:
+            'Implementación y mantenimiento de integraciones con múltiples pasarelas de pago, priorizando consistencia transaccional y manejo controlado de fallos.',
+        },
+        {
+          category: 'Operación',
+          detail:
+            'Conectividad e intercambio de inventario y disponibilidad con portales OTA y canales externos de distribución vía APIs REST y SQL.',
+        },
+      ],
+      stack: ['PHP', 'Phalcon', 'Laravel', 'SQL', 'APIs REST', 'Integraciones OTA / Pagos'],
+    },
+    {
       company: 'Real Systems',
       role: 'Analista Programador (Web & Desktop)',
-      period: 'May 2025 — Presente',
+      period: 'May 2025 — Feb 2026',
       location: 'Perú',
       scale: 'Facturación · Multi-runtime · Azure / Docker',
       context:
@@ -122,9 +151,38 @@ const experienceByLocale: Record<Locale, ExperienceItem[]> = {
   ],
   en: [
     {
+      company: 'IGM Web (Grupo Hotusa)',
+      role: 'Full Stack Developer',
+      period: 'Mar 2026 — Present',
+      location: 'Remote · Hospitality',
+      scale: 'Bookings · Payment Gateways & OTA Channels',
+      context:
+        'Backend and full-stack engineering for hotel distribution platforms, connecting booking engines with multiple payment gateways and OTA portals.',
+      impacts: [
+        {
+          category: 'Architecture',
+          highlight: true,
+          detail:
+            'Built and evolved backend services and full-stack modules in PHP with Phalcon and Laravel supporting critical hotel booking workflows.',
+        },
+        {
+          category: 'Integrations',
+          highlight: true,
+          detail:
+            'Implemented and maintained integrations across multiple payment gateways with a focus on transactional reliability and controlled failure handling.',
+        },
+        {
+          category: 'Operations',
+          detail:
+            'Maintained connectivity and distribution flows with OTA portals and external booking channels through REST APIs and SQL.',
+        },
+      ],
+      stack: ['PHP', 'Phalcon', 'Laravel', 'SQL', 'REST APIs', 'OTA / Payment Integrations'],
+    },
+    {
       company: 'Real Systems',
       role: 'Software Analyst & Engineer (Web & Desktop)',
-      period: 'May 2025 — Present',
+      period: 'May 2025 — Feb 2026',
       location: 'Peru',
       scale: 'Billing · Multi-runtime · Azure / Docker',
       context:

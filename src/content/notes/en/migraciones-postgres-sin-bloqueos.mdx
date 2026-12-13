@@ -4,6 +4,7 @@ summary: "Practical checklist for adding columns, indexes, and constraints on la
 date: 2026-01-22
 topic: "Deployments"
 readingTime: "3 min"
+draft: true
 ---
 
 Most deployment incidents are not caused by application logic bugs, but by an `ALTER TABLE` waiting for an `ACCESS EXCLUSIVE LOCK` behind a long-running query—blocking every read and write queued behind it.

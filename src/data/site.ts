@@ -26,9 +26,9 @@ export const siteConfig = {
     label: 'Backend & Software Architecture · Remoto / Perú',
   },
 
-  // Bandera para la sección Notas de arquitectura (Opcional)
+  // Bandera para la sección Notas de arquitectura (Oculta por ahora; MDX conservados como borradores)
   features: {
-    showArchitectureNotes: true,
+    showArchitectureNotes: false,
   },
 
   // Metadatos SEO

@@ -4,6 +4,7 @@ summary: "How to keep relational state and event queues consistent using only yo
 date: 2025-11-30
 topic: "Patterns"
 readingTime: "4 min"
+draft: true
 ---
 
 A classic integration bug is writing to your relational database first and publishing an event to a queue or webhook right after. If the process crashes in between—or the broker blips—persisted state and emitted events drift out of sync permanently.
